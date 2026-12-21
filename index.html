@@ -8,11 +8,10 @@
 <meta name="keywords" content="прокат инструмента Серпухов, аренда инструмента Серпухов, прокат инструмента Чехов, прокат инструмента Любучаны, аренда инструмента Чехов, прокат перфоратора, аренда нивелира, прокат бензобура, виброплита аренда Серпухов, инструмент в аренду Московская область">
 <meta name="robots" content="index, follow">
 <meta name="yandex-verification" content="3c0bb9061fb90050" />
-<link rel="canonical" href="https://k8719965-oss.github.io/prokat-serpukhov/">
 <meta property="og:title" content="Прокат инструмента — Серпухов и Чехов (Любучаны) — от 500 ₽/сутки">
 <meta property="og:description" content="Аренда строительного и измерительного инструмента. Две точки выдачи: Серпухов и Чехов (п. Любучаны). Выгодные тарифы, выдача в день обращения. ☎ 8 925 360-36-80">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://k8719965-oss.github.io/prokat-serpukhov/">
+<meta property="og:url" content="https://procat.tech/">
 <meta property="og:image" content="https://jrecuhhlclxnlqqeoibe.supabase.co/storage/v1/object/public/images/banner.png">
 <meta property="og:locale" content="ru_RU">
 <link rel="icon" href="data:,">
@@ -23,7 +22,7 @@
   "@graph": [
     {
       "@type": "LocalBusiness",
-      "@id": "https://k8719965-oss.github.io/prokat-serpukhov/#serpuhov",
+      "@id": "https://procat.tech/#serpuhov",
       "name": "Прокат инструмента — Серпухов",
       "description": "Аренда строительного и измерительного инструмента в Серпухове и Серпуховском районе",
       "telephone": "+79253603680",
@@ -37,11 +36,11 @@
       "areaServed": ["Серпухов", "Серпуховский район"],
       "openingHours": "Mo-Su 08:00-20:00",
       "priceRange": "от 500 ₽/сутки",
-      "url": "https://k8719965-oss.github.io/prokat-serpukhov/"
+      "url": "https://procat.tech/"
     },
     {
       "@type": "LocalBusiness",
-      "@id": "https://k8719965-oss.github.io/prokat-serpukhov/#lyubuchany",
+      "@id": "https://procat.tech/#lyubuchany",
       "name": "Прокат инструмента — Чехов (Любучаны)",
       "description": "Аренда строительного и измерительного инструмента в г. Чехов и п. Любучаны",
       "telephone": "+79253603680",
@@ -55,7 +54,7 @@
       "areaServed": ["Чехов", "Любучаны"],
       "openingHours": "Mo-Su 08:00-20:00",
       "priceRange": "от 500 ₽/сутки",
-      "url": "https://k8719965-oss.github.io/prokat-serpukhov/"
+      "url": "https://procat.tech/"
     }
   ]
 }
@@ -318,8 +317,6 @@ footer a:hover{color:var(--accent)}
 <script>
 (function() {
     'use strict';
-    /* Прямая работа с базой через REST — без внешних библиотек и CDN.
-       Ничего не может «повиснуть»: каждый запрос с таймаутом, есть повтор и запасные картинки. */
     var SB_URL = 'https://jrecuhhlclxnlqqeoibe.supabase.co';
     var SB_KEY = 'sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
     var PLACEHOLDER = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect fill="%23061f32" width="300" height="180"/><text fill="%239bb8cd" font-family="Arial" font-size="14" x="50%" y="50%" text-anchor="middle" dy=".3em">Нет фото</text></svg>';
@@ -347,7 +344,7 @@ footer a:hover{color:var(--accent)}
         try {
             var r = await api('/rest/v1/warehouses?select=id,name,address,phone,is_active&is_active=eq.true&order=created_at.asc');
             if (r.ok) { var d = await r.json(); if (d && d.length) warehouses = d; }
-        } catch (e) { /* таймаут/сеть — используем список по умолчанию */ }
+        } catch (e) { }
         if (!warehouses.length) warehouses = [{ id: null, name: 'Серпухов' }, { id: null, name: 'Любучаны' }];
         warehouses.forEach(function(w) { w.key = w.id || w.name; if (w.id) warehouseById[w.id] = w; });
         renderPointTabs();
