@@ -17,8 +17,6 @@
 <meta property="og:locale" content="ru_RU">
 <link rel="icon" href="data:,">
 
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -217,7 +215,7 @@ footer a:hover{color:var(--accent)}
 </div>
 </div>
 <div class="hero-right" style="padding:0;overflow:hidden">
-<img src="https://jrecuhhlclxnlqqeoibe.supabase.co/storage/v1/object/public/images/banner.png" alt="Прокат инструмента — большой выбор для любых задач" class="hero-banner" style="width:100%;height:100%;object-fit:cover;border-radius:10px">
+<img src="https://jrecuhhlclxnlqqeoibe.supabase.co/storage/v1/object/public/images/banner.png" alt="Прокат инструмента — большой выбор для любых задач" class="hero-banner" id="heroBanner" style="width:100%;height:100%;object-fit:cover;border-radius:10px">
 </div>
 </section>
 
@@ -320,17 +318,36 @@ footer a:hover{color:var(--accent)}
 <script>
 (function() {
     'use strict';
-    var SUPABASE_URL = 'https://jrecuhhlclxnlqqeoibe.supabase.co';
-    var SUPABASE_KEY = 'sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
-    var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    /* Прямая работа с базой через REST — без внешних библиотек и CDN.
+       Ничего не может «повиснуть»: каждый запрос с таймаутом, есть повтор и запасные картинки. */
+    var SB_URL = 'https://jrecuhhlclxnlqqeoibe.supabase.co';
+    var SB_KEY = 'sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
+    var PLACEHOLDER = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect fill="%23061f32" width="300" height="180"/><text fill="%239bb8cd" font-family="Arial" font-size="14" x="50%" y="50%" text-anchor="middle" dy=".3em">Нет фото</text></svg>';
+
+    function headers(extra) {
+        var h = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY };
+        if (extra) for (var k in extra) h[k] = extra[k];
+        return h;
+    }
+    function api(path, opts, ms) {
+        var c = new AbortController();
+        var t = setTimeout(function() { c.abort(); }, ms || 12000);
+        opts = opts || {};
+        return fetch(SB_URL + path, {
+            method: opts.method || 'GET',
+            headers: headers(opts.headers),
+            body: opts.body,
+            signal: c.signal
+        }).finally(function() { clearTimeout(t); });
+    }
 
     var warehouses = [], warehouseById = {}, allTools = [], activePoint = 'all';
 
     async function loadWarehouses() {
         try {
-            var r = await client.from('warehouses').select('id,name,address,phone,is_active').eq('is_active', true).order('created_at', { ascending: true });
-            if (!r.error && r.data && r.data.length) warehouses = r.data;
-        } catch (e) { console.warn('Склады не загрузились, используем список по умолчанию', e); }
+            var r = await api('/rest/v1/warehouses?select=id,name,address,phone,is_active&is_active=eq.true&order=created_at.asc');
+            if (r.ok) { var d = await r.json(); if (d && d.length) warehouses = d; }
+        } catch (e) { /* таймаут/сеть — используем список по умолчанию */ }
         if (!warehouses.length) warehouses = [{ id: null, name: 'Серпухов' }, { id: null, name: 'Любучаны' }];
         warehouses.forEach(function(w) { w.key = w.id || w.name; if (w.id) warehouseById[w.id] = w; });
         renderPointTabs();
@@ -361,34 +378,40 @@ footer a:hover{color:var(--accent)}
 
     async function loadCatalog() {
         var grid = document.getElementById('catalogGrid');
+        grid.innerHTML = '<div class="loading-state">Загрузка каталога...</div>';
+        var colsFull = 'id,name,brand,model,tariff_1_day,tariff_3_day,tariff_7_day,deposit,photo_url,is_active,warehouse_id';
+        var colsOld = 'id,name,brand,model,tariff_1_day,tariff_3_day,tariff_7_day,deposit,photo_url,is_active';
         try {
-            var colsFull = 'id, name, brand, model, tariff_1_day, tariff_3_day, tariff_7_day, deposit, photo_url, is_active, warehouse_id';
-            var colsOld = 'id, name, brand, model, tariff_1_day, tariff_3_day, tariff_7_day, deposit, photo_url, is_active';
-            var result = await client.from('equipment').select(colsFull).eq('is_active', true).order('name', { ascending: true });
-            if (result.error) {
-                result = await client.from('equipment').select(colsOld).eq('is_active', true).order('name', { ascending: true });
-            }
-            if (result.error) throw result.error;
-            allTools = result.data || [];
+            var r = await api('/rest/v1/equipment?select=' + encodeURIComponent(colsFull) + '&is_active=eq.true&order=name.asc');
+            if (!r.ok) r = await api('/rest/v1/equipment?select=' + encodeURIComponent(colsOld) + '&is_active=eq.true&order=name.asc');
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            allTools = (await r.json()) || [];
             renderCatalog();
-        } catch (err) { console.error('Ошибка:', err); grid.innerHTML = '<div class="empty-state">Не удалось загрузить каталог. <a href="tel:+79253603680" style="color:var(--accent)">Позвоните: 8 925 360-36-80</a></div>'; }
+        } catch (err) {
+            grid.innerHTML = '<div class="empty-state">Не удалось загрузить каталог (сеть или база недоступна).<br>' +
+                '<button class="btn-card" style="max-width:240px;margin:14px auto 10px" onclick="retryCatalog()">↻ Повторить загрузку</button><br>' +
+                'Или позвоните: <a href="tel:+79253603680" style="color:var(--accent)">8 925 360-36-80</a></div>';
+        }
     }
+    window.retryCatalog = loadCatalog;
 
     function renderCatalog() {
         var grid = document.getElementById('catalogGrid');
         var list = allTools.filter(function(t) { return activePoint === 'all' || toolPointKey(t) === activePoint; });
         if (!allTools.length) { grid.innerHTML = '<div class="empty-state">Каталог пуст. Позвоните нам: 8 925 360-36-80</div>'; return; }
         if (!list.length) { grid.innerHTML = '<div class="empty-state">В точке «' + pointNameByKey(activePoint) + '» пока нет позиций. Выберите другую точку или позвоните: 8 925 360-36-80</div>'; return; }
-        var placeholder = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect fill="%23061f32" width="300" height="180"/><text fill="%239bb8cd" font-family="Arial" font-size="14" x="50%" y="50%" text-anchor="middle" dy=".3em">Нет фото</text></svg>';
         var html = list.map(function(tool) {
-            var imgUrl = tool.photo_url || placeholder;
+            var imgUrl = tool.photo_url || PLACEHOLDER;
             var brandModel = [tool.brand, tool.model].filter(Boolean).join(' · ');
-            var safeName = tool.name.replace(/'/g, "\\'");
+            var safeName = String(tool.name || '').replace(/'/g, "\\'");
             var pointKey = toolPointKey(tool);
             var pointName = pointNameByKey(pointKey);
-            return '<div class="tool-card"><img src="' + imgUrl + '" alt="' + tool.name + '" class="tool-image"><div class="tool-name">' + tool.name + '</div>' + (brandModel ? '<div class="tool-brand">' + brandModel + '</div>' : '') + '<div class="tool-point">📍 ' + pointName + '</div><div class="tool-prices"><div class="price-row main"><span>1 сутки</span><span>' + (tool.tariff_1_day || 0) + ' ₽</span></div><div class="price-row"><span>3 суток</span><span>' + (tool.tariff_3_day || 0) + ' ₽/сут</span></div><div class="price-row"><span>7 суток</span><span>' + (tool.tariff_7_day || 0) + ' ₽/сут</span></div></div><div class="deposit">Залог: ' + (tool.deposit || 0) + ' ₽</div><button class="btn-card" onclick="openModal(\'' + tool.id + '\',\'' + safeName + '\',\'' + pointKey + '\')">Забронировать</button></div>';
+            return '<div class="tool-card"><img src="' + imgUrl + '" alt="' + tool.name + '" class="tool-image" loading="lazy" decoding="async"><div class="tool-name">' + tool.name + '</div>' + (brandModel ? '<div class="tool-brand">' + brandModel + '</div>' : '') + '<div class="tool-point">📍 ' + pointName + '</div><div class="tool-prices"><div class="price-row main"><span>1 сутки</span><span>' + (tool.tariff_1_day || 0) + ' ₽</span></div><div class="price-row"><span>3 суток</span><span>' + (tool.tariff_3_day || 0) + ' ₽/сут</span></div><div class="price-row"><span>7 суток</span><span>' + (tool.tariff_7_day || 0) + ' ₽/сут</span></div></div><div class="deposit">Залог: ' + (tool.deposit || 0) + ' ₽</div><button class="btn-card" onclick="openModal(\'' + tool.id + '\',\'' + safeName + '\',\'' + pointKey + '\')">Забронировать</button></div>';
         }).join('');
         grid.innerHTML = html;
+        grid.querySelectorAll('img.tool-image').forEach(function(img) {
+            img.addEventListener('error', function() { img.src = PLACEHOLDER; }, { once: true });
+        });
     }
 
     window.openModal = function(toolId, toolName, whKey) {
@@ -433,8 +456,8 @@ footer a:hover{color:var(--accent)}
         var requestData = { equipment_id: document.getElementById('toolId').value, equipment_name: document.getElementById('toolNameHidden').value, rental_start: document.getElementById('dateStart').value, rental_end: document.getElementById('dateEnd').value, customer_name: document.getElementById('customerName').value.trim(), phone: fullPhone, comment: document.getElementById('comment').value.trim(), status: 'new' };
         if (warehouseById[whKey]) requestData.warehouse_id = whKey;
         try {
-            var result = await client.from('site_requests').insert([requestData]);
-            if (result.error) throw result.error;
+            var r = await api('/rest/v1/site_requests', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(requestData) }, 15000);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
             document.getElementById('successPoint').textContent = 'Точка выдачи: ' + pointNameByKey(whKey);
             document.getElementById('formContent').style.display = 'none';
             document.getElementById('successMessage').style.display = 'block';
@@ -443,6 +466,8 @@ footer a:hover{color:var(--accent)}
     };
     window.scrollToCatalog = function() { document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' }); };
     document.addEventListener('DOMContentLoaded', async function() {
+        var banner = document.getElementById('heroBanner');
+        if (banner) banner.addEventListener('error', function() { banner.src = PLACEHOLDER; }, { once: true });
         await loadWarehouses();
         loadCatalog();
         var today = new Date().toISOString().split('T')[0];
