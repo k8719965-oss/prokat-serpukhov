@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://k8719965-oss.github.io/prokat-serpukhov/</loc>
-    <lastmod>2026-10-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://k8719965-oss.github.io/prokat-serpukhov/policy.html</loc>
-    <lastmod>2026-10-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
+  <url><loc>https://procat.tech/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://procat.tech/policy.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>
