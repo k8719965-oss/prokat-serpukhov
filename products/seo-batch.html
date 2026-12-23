@@ -16,135 +16,31 @@ html{scrollbar-color:var(--amber) #ece7dc;scrollbar-width:thin}
 html::-webkit-scrollbar{width:11px}
 html::-webkit-scrollbar-track{background:#ece7dc}
 html::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--amber-deep));border-radius:8px;border:2px solid #ece7dc}
-body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(700px 340px at 85% -60px,rgba(255,149,0,.10),transparent 65%)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px;position:relative}
-header{position:sticky;top:0;z-index:40;background:rgba(20,22,27,.96);backdrop-filter:blur(8px);color:#f5f2ea}
-.hbar{display:flex;align-items:center;gap:14px;height:62px}
+html::-webkit-scrollbar-thumb:hover{background:var(--amber-deep)}
+body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;
+background:radial-gradient(760px 400px at 82% -6%,rgba(255,149,0,.13),transparent 62%),
+radial-gradient(620px 360px at -6% 46%,rgba(47,111,237,.07),transparent 60%),
+radial-gradient(520px 320px at 55% 108%,rgba(31,168,85,.06),transparent 60%);
+animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-30px,22px,0)}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;mix-blend-mode:multiply;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+header{position:sticky;top:0;z-index:40;background:rgba(20,22,27,.96);backdrop-filter:blur(9px);color:#f5f2ea;box-shadow:0 8px 24px rgba(10,8,2,.28)}
+.hbar{display:flex;align-items:center;gap:16px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;color:#f5f2ea}
-.logo .bolt{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--amber),var(--amber-deep));display:grid;place-items:center;color:#1a1200;font-size:17px}
+.logo .bolt{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--amber),var(--amber-deep));display:grid;place-items:center;color:#1a1200;font-size:18px;box-shadow:0 4px 14px rgba(255,149,0,.4)}
 .logo small{display:block;font-size:10px;letter-spacing:.14em;color:#b9b4a8;text-transform:uppercase;font-weight:600}
-.hnote{margin-left:auto;font-size:12.5px;color:#b9b4a8}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:180px}
+.prog .track{flex:1;height:7px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}
+.prog .fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--amber),var(--amber2));transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.prog .txt{font-size:12.5px;font-weight:800;color:var(--amber2);white-space:nowrap}
+.hnote{font-size:12px;color:#8f8a7d;white-space:nowrap}
 .hazard{height:7px;background:repeating-linear-gradient(-45deg,var(--amber) 0 14px,var(--coal) 14px 28px)}
-main{padding:30px 0 60px}
-h1{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
-.sub{color:var(--muted);font-size:14.5px;margin-bottom:24px;max-width:70ch}
-.grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-.panel{padding:22px}
-.lbl{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
-.lbl:first-child{margin-top:0}
-input[type=date],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:10px 12px;font-size:14px;font-family:inherit;color:var(--ink)}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,149,0,.18)}
-textarea{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;resize:vertical}
-.rowline{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:9px;transition:.15s;cursor:pointer}
-.rowline:hover{background:#f6f2e8}
-.rowline input{width:17px;height:17px;accent-color:var(--amber-deep);cursor:pointer;flex:none}
-.rowline .nm{font-size:13.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rowline .st{font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:999px;flex:none}
-.st.on{background:rgba(31,168,85,.14);color:var(--green)}
-.st.off{background:#ece7dc;color:var(--muted)}
-.rows{max-height:340px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:6px}
-.toggle{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;cursor:pointer;margin-top:14px}
-.toggle input{width:17px;height:17px;accent-color:var(--amber-deep)}
-.stats{margin-top:16px;padding:12px 14px;border-radius:12px;background:linear-gradient(160deg,var(--coal),var(--coal2));color:#f5f2ea;font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.stats b{color:var(--amber2);font-size:16px}
-.stats .warn{color:#ffb4ae;font-weight:700}
-.out{overflow:hidden}
-.tabs{display:flex;background:#f6f2e8;border-bottom:1px solid var(--line)}
-.tab{flex:1;border:none;background:transparent;padding:14px 10px;font-size:13.5px;font-weight:800;font-family:inherit;color:var(--muted);cursor:pointer;position:relative;transition:.15s}
-.tab:hover{color:var(--ink)}
-.tab.on{color:var(--amber-deep);background:var(--surface)}
-.tab.on::after{content:"";position:absolute;left:20%;right:20%;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--amber),var(--amber-deep))}
-pre{margin:0;padding:18px;max-height:520px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.6;color:#2c2a25;background:var(--surface);white-space:pre-wrap;word-break:break-all}
-.actions{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;border-radius:11px;padding:11px 18px;transition:.18s}
-.btn-amber{background:linear-gradient(135deg,var(--amber),var(--amber-deep));color:#1a1200;box-shadow:0 4px 14px rgba(255,149,0,.35)}
-.btn-amber:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,149,0,.45)}
-.btn-line{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
-.btn-line:hover{border-color:var(--amber);color:var(--amber-deep)}
-.btn:active{transform:scale(.97)}
-.hintline{font-size:12.5px;color:var(--muted);padding:0 18px 14px}
-#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--coal);color:#fff;font-size:14px;font-weight:700;padding:12px 20px;border-radius:12px;border:1px solid rgba(255,149,0,.5);opacity:0;pointer-events:none;transition:.3s;z-index:80}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:980px){.grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-<header>
-  <div class="wrap hbar">
-    <a class="logo" href="/"><span class="bolt">⚡</span><span>PROCAT.TECH<small>пульт пакетного SEO</small></span></a>
-    <span class="hnote">служебная страница · noindex</span>
-  </div>
-  <div class="hazard"></div>
-</header>
-
-<main class="wrap">
-  <h1>Пакетная сборка: sitemap + переобход + ссылки</h1>
-  <p class="sub">Отмечайте галочками страницы, которые уже созданы в папке products/. Пульт соберёт готовый sitemap.xml, список адресов для «Переобхода страниц» и блок ссылок «Подробнее» для index.html — один раз, когда все страницы готовы.</p>
-
-  <div class="grid">
-    <div class="card panel">
-      <div class="lbl">Дата обновления (lastmod)</div>
-      <input type="date" id="fDate">
-      <div class="lbl">Приоритет страниц товаров</div>
-      <select id="fPrio">
-        <option value="0.9" selected>0.9 — рекомендуемый</option>
-        <option value="0.8">0.8</option>
-        <option value="0.7">0.7</option>
-      </select>
-      <label class="toggle"><input type="checkbox" id="fMain" checked>Добавлять главную и sitemap в список переобхода</label>
-      <div class="lbl">Страницы товаров</div>
-      <div class="rows" id="rows"></div>
-      <div class="lbl">Свои строки (необязательно): slug | маркер | название</div>
-      <textarea id="fCustom" rows="3" placeholder="noviy-instrument | MODEL-X | Новый инструмент"></textarea>
-      <div class="stats" id="stats"></div>
-    </div>
-
-    <div class="card out">
-      <div class="tabs">
-        <button class="tab on" data-t="0">sitemap.xml</button>
-        <button class="tab" data-t="1">Переобход</button>
-        <button class="tab" data-t="2">Блок ссылок</button>
-      </div>
-      <pre id="out"></pre>
-      <div class="actions">
-        <button class="btn btn-amber" id="bCopy">Копировать</button>
-        <button class="btn btn-line" id="bDown">Скачать файлом</button>
-      </div>
-      <p class="hintline" id="hint"></p>
-    </div>
-  </div>
-</main>
-<div id="toast" role="status"></div>
-
-<script>
-(function(){
-"use strict";
-var $=function(id){return document.getElementById(id);};
-var BASE='https://procat.tech/';
-var DATA=[
- {s:'vibroplita-champion-pc6036f',m:'PC6036F',n:'Виброплита Champion PC6036F',on:true},
- {s:'perforator-makita-hr5210c',m:'HR 5210',n:'Перфоратор Makita HR5210C',on:true},
- {s:'benzobur-ada-grounddrill-5',m:'GroundDrill-5',n:'Бензобур ADA GroundDrill-5',on:true},
- {s:'lazer-nivelir-hilda-4d',m:'HILDA',n:'Лазерный уровень HILDA 4D',on:false},
- {s:'bolgarka-makita-9069s',m:'9069S',n:'УШМ Makita 230 мм',on:false},
- {s:'opticheskiy-nivelir-ada-ruber-32',m:'RUBER-32',n:'Нивелир ADA RUBER-32',on:false},
- {s:'rubanok-bosch-gho-6500',m:'GHO 6500',n:'Рубанок Bosch GHO 6500',on:false},
- {s:'pila-diskovaya-dewalt-dwe360ks',m:'DWE 360',n:'Пила DeWalt DWE 360 KS',on:false},
- {s:'gazoviy-pistolet-toua-gfn3490ch',m:'GFN3490',n:'Пистолет Toua GFN3490CH',on:false},
- {s:'lestnica-alyumet-dtlh',m:'DTLH',n:'Лестница Алюмет DTLH',on:false},
- {s:'mikser-zubr-mp-1600-2',m:'МР-1600',n:'Миксер ЗУБР МР-1600-2',on:false},
- {s:'trubogib-inteh-tv-1-200',m:'ТВ-1-200',n:'Трубогиб ИНтех ТВ-1-200',on:false},
- {s:'shlifmashina-dewalt-dwe6423',m:'DWE6423',n:'Шлифмашина DeWalt DWE6423',on:false},
- {s:'sklerometr-ada-schmidt-hammer',m:'Schmidt Hammer',n:'Склерометр ADA Schmidt',on:false},
- {s:'ballon-gazoviy-50l-nzga',m:'НЗГА',n:'Баллон газовый 50 л',on:false},
- {s:'prosvar-sr-160',m:'СР 160',n:'Аппарат ПРОСВАР СР 160',on:false},
- {s:'termometr-pirometr-dt-8863',m:'DT-8863',n:'Пирометр DT-8863',on:false},
- {s:'izmeritelnoe-koleso-elitech',m:'2210.000800',n:'Колесо Elitech',on:false},
- {s:'dreli-nizkooborotistaya-interskol',m:'Д-16/1050',n:'Дрель Интерскол',on:false},
- {s:'zaklepochnik-absolut-sk5000',m:'SK5000',n:'Заклёпочник SK5000',on:false}
-];
-var tab=0, outputs=['','',''], names=['sitemap.xml','urls-pereobhod.txt','links-block.html'];
-var hints
+main{padding:32px 0 70px}
+h1{font-size:clamp(22px,3vw,31px);font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+h1 em{font-style:normal;color:var(--amber-deep)}
+.sub{color:var(--muted);font-size:14.5px;margin-bottom:24px;max-width:78ch}
+.grid{display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:start}
+.card
