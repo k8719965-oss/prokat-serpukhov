@@ -7,6 +7,7 @@
 <title>Пульт пакетного SEO — PROCAT.TECH</title>
 <meta name="theme-color" content="#14161b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161b'/%3E%3Cpath d='M36 8 16 38h12l-4 18 24-32H34z' fill='%23ff9500'/%3E%3C/svg%3E">
+<script src="seo-batch.js?v=4" defer></script>
 <style>
 :root{--bg:#f4f1ea;--surface:#fffdf8;--ink:#191b20;--muted:#6d6a63;--line:#e4ded1;
 --amber:#ff9500;--amber2:#ffb340;--amber-deep:#d97a00;--coal:#14161b;--coal2:#1f232b;
@@ -43,4 +44,126 @@ h1{font-size:clamp(22px,3vw,31px);font-weight:800;letter-spacing:-.02em;margin-b
 h1 em{font-style:normal;color:var(--amber-deep)}
 .sub{color:var(--muted);font-size:14.5px;margin-bottom:24px;max-width:78ch}
 .grid{display:grid;grid-template-columns:420px 1fr;gap:20px;align-items:start}
-.card
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.panel{padding:22px}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.lbl:first-child{margin-top:0}
+input[type=date],input[type=search],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:10px 12px;font-size:14px;font-family:inherit;color:var(--ink);transition:.15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,149,0,.18)}
+textarea{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mini{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:800;font-family:inherit;color:var(--ink);cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.mini:hover{border-color:var(--amber);color:var(--amber-deep);transform:translateY(-1px)}
+.mini:active{transform:scale(.97)}
+.mini.primary{background:linear-gradient(135deg,var(--amber),var(--amber-deep));border-color:var(--amber-deep);color:#1a1200;box-shadow:0 4px 12px rgba(255,149,0,.3)}
+.mini[disabled]{opacity:.6;cursor:wait;transform:none}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid rgba(26,18,0,.3);border-top-color:#1a1200;animation:sp .7s linear infinite;display:none}
+.mini.busy .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.rows{max-height:352px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:6px;scrollbar-color:var(--amber) #f6f2e8;scrollbar-width:thin}
+.rows::-webkit-scrollbar{width:9px}
+.rows::-webkit-scrollbar-track{background:#f6f2e8;border-radius:8px}
+.rows::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--amber-deep));border-radius:8px;border:2px solid #f6f2e8}
+.rowline{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;transition:.15s;cursor:pointer}
+.rowline:hover{background:#f6f2e8}
+.rowline.hide{display:none}
+.rowline input{width:17px;height:17px;accent-color:var(--amber-deep);cursor:pointer;flex:none}
+.rowline .nm{font-size:13.5px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowline .nm small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);font-family:ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:#cfcabd;transition:.2s}
+.dot.live{background:var(--green);box-shadow:0 0 0 3px rgba(31,168,85,.18)}
+.dot.dead{background:var(--red);box-shadow:0 0 0 3px rgba(229,72,77,.18)}
+.dot.checking{background:var(--amber);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+.open{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;text-decoration:none;color:var(--muted);border:1px solid transparent;font-size:13px;transition:.15s}
+.open:hover{color:var(--amber-deep);border-color:var(--amber);background:#fff6e8}
+.toggle{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;cursor:pointer;margin-top:14px}
+.toggle input{width:17px;height:17px;accent-color:var(--amber-deep)}
+.stats{margin-top:16px;padding:14px 16px;border-radius:13px;background:linear-gradient(160deg,var(--coal),var(--coal2));color:#f5f2ea;font-size:12.5px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stats b{display:block;color:var(--amber2);font-size:20px;font-weight:800;letter-spacing:-.02em}
+.stats .g b{color:#8ce8b0}
+.stats .warn{grid-column:1/-1;color:#ffb4ae;font-weight:700;font-size:12px}
+.reset{margin-top:12px;width:100%;justify-content:center}
+.out{overflow:hidden;position:sticky;top:84px}
+.tabs{display:flex;background:#f6f2e8;border-bottom:1px solid var(--line)}
+.tab{flex:1;border:none;background:transparent;padding:14px 8px;font-size:13.5px;font-weight:800;font-family:inherit;color:var(--muted);cursor:pointer;position:relative;transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--amber-deep);background:var(--surface)}
+.tab.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--amber),var(--amber-deep))}
+.tab .cnt{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e9e4d8;color:var(--muted)}
+.tab.on .cnt{background:rgba(255,149,0,.16);color:var(--amber-deep)}
+pre{margin:0;padding:18px;height:472px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.65;color:#2c2a25;background:var(--surface);white-space:pre-wrap;word-break:break-all;scrollbar-color:var(--amber) #f6f2e8;scrollbar-width:thin}
+pre::-webkit-scrollbar{width:9px;height:9px}
+pre::-webkit-scrollbar-track{background:#f6f2e8}
+pre::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--amber-deep));border-radius:8px;border:2px solid #f6f2e8}
+.actions{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;border-radius:11px;padding:11px 18px;transition:.18s}
+.btn-amber{background:linear-gradient(135deg,var(--amber),var(--amber-deep));color:#1a1200;box-shadow:0 4px 14px rgba(255,149,0,.35)}
+.btn-amber:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,149,0,.45)}
+.btn-line{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn-line:hover{border-color:var(--amber);color:var(--amber-deep)}
+.btn:active{transform:scale(.97)}
+.hintline{font-size:12.5px;color:var(--muted);padding:0 18px 14px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--coal);color:#fff;font-size:14px;font-weight:700;padding:12px 22px;border-radius:12px;border:1px solid rgba(255,149,0,.5);opacity:0;pointer-events:none;transition:.3s;z-index:80;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}.out{position:static}.prog{min-width:120px}.hnote{display:none}}
+@media(max-width:560px){.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <a class="logo" href="/"><span class="bolt">⚡</span><span>PROCAT.TECH<small>пульт пакетного SEO</small></span></a>
+    <div class="prog"><div class="track"><div class="fill" id="pFill"></div></div><span class="txt" id="pTxt">0 / 20</span></div>
+    <span class="hnote">служебная · noindex · v4</span>
+  </div>
+  <div class="hazard"></div>
+</header>
+
+<main class="wrap">
+  <h1>Пакетная сборка: <em>sitemap + переобход + ссылки</em></h1>
+  <p class="sub">Отмечайте страницы, созданные в products/. Кнопка «Проверить» спросит сайт, какие адреса реально отвечают: живые — зелёным, отсутствующие — красным. Когда всё готово — заберите с трёх вкладок sitemap.xml, список для «Переобхода страниц» и блок ссылок для index.html.</p>
+
+  <div class="grid">
+    <div class="card panel">
+      <div class="two">
+        <div><div class="lbl">Дата (lastmod)</div><input type="date" id="fDate"></div>
+        <div><div class="lbl">Приоритет товаров</div>
+          <select id="fPrio"><option value="0.9" selected>0.9 — рекомендуемый</option><option value="0.8">0.8</option><option value="0.7">0.7</option></select>
+        </div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="fMain" checked>Главная и sitemap в списке переобхода</label>
+      <div class="lbl">Страницы товаров</div>
+      <div class="toolbar">
+        <input type="search" id="fSearch" placeholder="Поиск по названию или slug…" style="flex:1;min-width:140px">
+        <button class="mini" id="bAll" type="button">Все</button>
+        <button class="mini" id="bNone" type="button">Снять</button>
+        <button class="mini primary" id="bVerify" type="button"><span class="spin"></span>Проверить</button>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="lbl">Свои строки: slug | маркер | название</div>
+      <textarea id="fCustom" rows="3" placeholder="noviy-instrument | MODEL-X | Новый инструмент"></textarea>
+      <div class="stats" id="stats"></div>
+      <button class="mini reset" id="bReset" type="button">Сбросить сохранённые отметки</button>
+    </div>
+
+    <div class="card out">
+      <div class="tabs">
+        <button class="tab on" data-t="0" type="button">sitemap.xml <span class="cnt" id="c0">0</span></button>
+        <button class="tab" data-t="1" type="button">Переобход <span class="cnt" id="c1">0</span></button>
+        <button class="tab" data-t="2" type="button">Блок ссылок <span class="cnt" id="c2">0</span></button>
+      </div>
+      <pre id="out"></pre>
+      <div class="actions">
+        <button class="btn btn-amber" id="bCopy" type="button">Копировать</button>
+        <button class="btn btn-line" id="bDown" type="button">Скачать файлом</button>
+      </div>
+      <p class="hintline" id="hint"></p>
+    </div>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+</body>
+</html>
