@@ -1,0 +1,230 @@
+name: og-social
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установить Pillow
+        run: python3 -m pip install --quiet pillow
+
+      - name: Сгенерировать OG-картинки и проставить теги
+        run: |
+          python3 - <<'PY'
+          import os, re, glob
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+          BASE = "https://procat.tech/"
+          W, H = 1200, 630
+          COAL = (20, 22, 27)
+          COAL2 = (31, 35, 43)
+          AMBER = (255, 149, 0)
+          WHITE = (245, 242, 234)
+          MUTED = (185, 180, 168)
+          STEEL = (143, 151, 168)
+
+          ITEMS = [
+            ("vibroplita-champion-pc6036f", "Виброплита Champion PC6036F", 1300, 10000, (255,149,0)),
+            ("perforator-makita-hr5210c", "Перфоратор Makita HR5210C SDS-MAX", 1700, 15000, (0,184,204)),
+            ("benzobur-ada-grounddrill-5", "Бензобур ADA GroundDrill-5", 1500, 10000, (224,106,90)),
+            ("lazer-nivelir-hilda-4d", "Лазерный уровень HILDA 4D", 700, 3000, (46,230,107)),
+            ("bolgarka-makita-9069s", "Болгарка Makita 9069S · 230 мм", 1300, 5000, (255,90,31)),
+            ("opticheskiy-nivelir-ada-ruber-32", "Нивелир ADA RUBER-32", 1500, 10000, (56,189,248)),
+            ("rubanok-bosch-gho-6500", "Рубанок Bosch GHO 6500", 1300, 5000, (0,166,81)),
+            ("pila-diskovaya-dewalt-dwe360ks", "Пила DeWalt DWE 360 KS", 1300, 5000, (254,189,23)),
+            ("gazoviy-pistolet-toua-gfn3490ch", "Пистолет Toua GFN3490CH-C", 2000, 10000, (244,81,30)),
+            ("gazoviy-montazhniy-pistolet-toua-gsn50e", "Пистолет Toua GSN50E", 1700, 10000, (79,141,255)),
+            ("lestnica-alyumet-dtlh", "Лестница Алюмет DTLH 2.5", 600, 10000, (199,205,216)),
+            ("mikser-zubr-mp-1600-2", "Миксер ЗУБР МР-1600-2", 500, 5000, (224,48,30)),
+            ("trubogib-inteh-tv-1-200", "Трубогиб ИНтех ТВ-1-200", 700, 10000, (110,168,255)),
+            ("shlifmashina-dewalt-dwe6423", "Шлифмашина DeWalt DWE6423", 1200, 10000, (254,189,23)),
+            ("sklerometr-ada-schmidt-hammer", "Склерометр ADA Schmidt Hammer 225", 700, 5000, (208,52,44)),
+            ("ballon-gazoviy-50l-nzga", "Баллон газовый 50 л НЗГА", 500, 3000, (194,47,47)),
+            ("prosvar-sr-160", "Сварка ПП труб ПРОСВАР СР 160", 2500, 25000, (47,158,110)),
+            ("termometr-pirometr-dt-8863", "Пирометр CEM DT-8863", 700, 5000, (255,90,31)),
+            ("izmeritelnoe-koleso-elitech", "Измерительное колесо Elitech", 700, 5000, (254,189,23)),
+            ("dreli-nizkooborotistaya-interskol", "Дрель Интерскол Д-16/1050Р2", 700, 5000, (143,151,168)),
+            ("zaklepochnik-absolut-sk5000", "Заклёпочник SK5000 · М4–М10", 300, 5000, (183,191,206)),
+          ]
+
+          FONTS = [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+          ]
+          def font(size, bold=True):
+              order = FONTS if bold else FONTS[::-1]
+              for p in order:
+                  if os.path.exists(p):
+                      return ImageFont.truetype(p, size)
+              return ImageFont.load_default()
+
+          F_BRAND = font(26)
+          F_TITLE = font(62)
+          F_PRICE = font(54)
+          F_META  = font(30, False)
+          F_PHONE = font(42)
+          F_CITY  = font(28, False)
+
+          os.makedirs("og", exist_ok=True)
+
+          def money(n):
+              return format(n, ",d").replace(",", " ")
+
+          def wrap(draw, text, f, maxw, maxlines=3):
+              words, lines, cur = text.split(), [], ""
+              for w in words:
+                  t = (cur + " " + w).strip()
+                  if draw.textlength(t, font=f) <= maxw:
+                      cur = t
+                  else:
+                      if cur: lines.append(cur)
+                      cur = w
+              if cur: lines.append(cur)
+              if len(lines) > maxlines:
+                  lines = lines[:maxlines]
+                  lines[-1] = lines[-1].rstrip(" .,") + "…"
+              return lines
+
+          def card(path, title, price, deposit, accent):
+              img = Image.new("RGB", (W, H), COAL)
+              d = ImageDraw.Draw(img)
+              for y in range(H):
+                  k = y / H
+                  d.line([(0, y), (W, y)], fill=(
+                      int(COAL[0] + (COAL2[0]-COAL[0])*k),
+                      int(COAL[1] + (COAL2[1]-COAL[1])*k),
+                      int(COAL[2] + (COAL2[2]-COAL[2])*k)))
+              for x in range(0, W, 60):
+                  d.line([(x, 0), (x, H)], fill=(27, 31, 39))
+              for y in range(0, H, 60):
+                  d.line([(0, y), (W, y)], fill=(27, 31, 39))
+
+              glow = Image.new("RGBA", (W, H), (0,0,0,0))
+              gd = ImageDraw.Draw(glow)
+              gd.ellipse([W-460, -220, W+220, 420], fill=accent + (70,))
+              glow = glow.filter(ImageFilter.GaussianBlur(120))
+              img = Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB")
+              d = ImageDraw.Draw(img)
+
+              for i in range(-40, W + 40, 44):
+                  d.polygon([(i,0),(i+22,0),(i+22-14,14),(i-14,14)], fill=AMBER)
+              d.rectangle([0, H-10, W, H], fill=accent)
+
+              d.rectangle([60, 118, 70, 470], fill=accent)
+              d.text((92, 62), "PROCAT.TECH · ПРОКАТ ИНСТРУМЕНТА", font=F_BRAND, fill=MUTED)
+
+              y = 132
+              for line in wrap(d, title, F_TITLE, 1000):
+                  d.text((92, y), line, font=F_TITLE, fill=WHITE)
+                  y += 74
+
+              y += 14
+              if price:
+                  d.text((92, y), "от " + money(price) + " ₽ / сутки", font=F_PRICE, fill=accent)
+                  y += 74
+              if deposit:
+                  d.text((92, y), "Залог " + money(deposit) + " ₽ · возвращается", font=F_META, fill=STEEL)
+
+              d.text((92, 520), "8 925 360-36-80", font=F_PHONE, fill=WHITE)
+              city = "Серпухов · Любучаны"
+              d.text((W - 60 - d.textlength(city, font=F_CITY), 534), city, font=F_CITY, fill=MUTED)
+              img.save(path, "PNG", optimize=True)
+
+          for slug, name, price, dep, acc in ITEMS:
+              card("og/" + slug + ".png", name, price, dep, acc)
+          card("og/default.png", "Прокат инструмента в Серпухове и Любучанах", 300, 0, AMBER)
+          print("OG картинок:", len(ITEMS) + 1)
+
+          FAVICON = ('<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' '
+                     'viewBox=\'0 0 64 64\'%3E%3Crect width=\'64\' height=\'64\' rx=\'14\' fill=\'%2314161b\'/%3E'
+                     '%3Cpath d=\'M36 8 16 38h12l-4 18 24-32H34z\' fill=\'%23ff9500\'/%3E%3C/svg%3E">')
+
+          def meta_content(s, prop):
+              for m in re.finditer(r"<meta[^>]+>", s):
+                  if prop in m.group(0):
+                      c = re.search(r'content="([^"]*)"', m.group(0))
+                      if c: return c.group(1)
+              return None
+
+          def inject(path, block):
+              with open(path, encoding="utf-8") as f: s = f.read()
+              if "</head>" not in s: return False
+              add = "".join(line + "\n" for line in block if line and line not in s)
+              if not add: return False
+              s = s.replace("</head>", add + "</head>", 1)
+              with open(path, "w", encoding="utf-8") as f: f.write(s)
+              return True
+
+          changed = []
+          for slug, name, price, dep, acc in ITEMS:
+              p = "products/" + slug + ".html"
+              if not os.path.exists(p): continue
+              url = BASE + "og/" + slug + ".png"
+              block = [
+                  '<meta property="og:image" content="' + url + '">',
+                  '<meta property="og:image:width" content="1200">',
+                  '<meta property="og:image:height" content="630">',
+                  '<meta property="og:image:alt" content="' + name + ' — прокат PROCAT.TECH">',
+                  '<meta name="twitter:card" content="summary_large_image">',
+                  '<meta name="twitter:image" content="' + url + '">',
+              ]
+              if inject(p, block): changed.append(p)
+
+          if os.path.exists("policy.html"):
+              url = BASE + "og/default.png"
+              block = [
+                  FAVICON,
+                  '<meta property="og:image" content="' + url + '">',
+                  '<meta property="og:image:width" content="1200">',
+                  '<meta property="og:image:height" content="630">',
+                  '<meta name="twitter:card" content="summary_large_image">',
+                  '<meta name="twitter:image" content="' + url + '">',
+              ]
+              if inject("policy.html", block): changed.append("policy.html")
+
+          if os.path.exists("index.html"):
+              with open("index.html", encoding="utf-8") as f: s = f.read()
+              orig = s
+              img_url = meta_content(s, "og:image") or (BASE + "og/default.png")
+              block = [
+                  '<meta name="twitter:card" content="summary_large_image">',
+                  '<meta name="twitter:image" content="' + img_url + '">',
+              ]
+              add = "".join(l + "\n" for l in block if l not in s)
+              if add and "</head>" in s:
+                  s = s.replace("</head>", add + "</head>", 1)
+              def fix_alt(m):
+                  tag = m.group(0)
+                  if "mc.yandex.ru" not in tag: return tag
+                  if 'alt=""' in tag:
+                      return tag.replace('alt=""', 'alt="Счётчик Яндекс.Метрики"')
+                  if "alt=" not in tag:
+                      return tag[:-1].rstrip("/") + ' alt="Счётчик Яндекс.Метрики">'
+                  return tag
+              s = re.sub(r"<img[^>]*>", fix_alt, s)
+              if s != orig:
+                  with open("index.html", "w", encoding="utf-8") as f: f.write(s)
+                  changed.append("index.html")
+
+          print("Изменено файлов:", len(changed))
+          for c in changed: print("  -", c)
+          PY
+
+      - name: Commit
+        run: |
+          git config user.name "og-social"
+          git config user.email "og-social@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Нечего коммитить — теги уже стоят"
+          else
+            git commit -m "og: карточки 1200x630 для товаров, twitter:card, favicon policy, alt пикселя"
+            git push
+          fi
