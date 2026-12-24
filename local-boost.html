@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Пульт локального продвижения — PROCAT.TECH</title>
+<meta name="theme-color" content="#14161b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161b'/%3E%3Cpath d='M36 8 16 38h12l-4 18 24-32H34z' fill='%23ff9500'/%3E%3C/svg%3E">
+<style>
+:root{
+--bg:#f4f1ea;--surface:#fffdf8;--surface2:#fbf9f4;--ink:#191b20;--muted:#6d6a63;--line:#e4ded1;
+--amber:#ff9500;--amber2:#ffb340;--amber-deep:#d97a00;--coal:#14161b;--coal2:#1f232b;--coal3:#2b303b;
+--map:#2f6fed;--sky:#38bdf8;--pin:#ff3d8b;--acid:#3ddc84;--green:#1fa855;--red:#e5484d;--steel:#8f97a8;
+--r:16px;--shadow:0 10px 30px rgba(25,20,8,.09)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-color:var(--amber) #ece7dc;scrollbar-width:thin}
+html::-webkit-scrollbar{width:11px;height:11px}
+html::-webkit-scrollbar-track{background:#ece7dc}
+html::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--amber-deep));border-radius:8px;border:2px solid #ece7dc}
+html::-webkit-scrollbar-thumb:hover{background:var(--amber-deep)}
+body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;
+background:radial-gradient(760px 400px at 84% -8%,rgba(255,149,0,.15),transparent 62%),
+radial-gradient(620px 360px at -8% 44%,rgba(47,111,237,.09),transparent 60%),
+radial-gradient(520px 320px at 58% 110%,rgba(255,61,139,.07),transparent 60%);
+animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-34px,26px,0)}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;mix-blend-mode:multiply;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1360px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+header{position:sticky;top:0;z-index:60;background:rgba(20,22,27,.96);backdrop-filter:blur(9px);color:#f5f2ea;box-shadow:0 8px 24px rgba(10,8,2,.3)}
+.hbar{display:flex;align-items:center;gap:16px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;color:#f5f2ea}
+.logo .bolt{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--amber),var(--amber-deep));display:grid;place-items:center;color:#1a1200;font-size:18px;box-shadow:0 4px 14px rgba(255,149,0,.45)}
+.logo small{display:block;font-size:10px;letter-spacing:.14em;color:#b9b4a8;text-transform:uppercase;font-weight:600}
+.ring{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ring svg{width:44px;height:44px;transform:rotate(-90deg)}
+.ring .txt b{display:block;font-size:15px;font-weight:800;color:var(--amber2);line-height:1.1}
+.ring .txt span{font-size:10.5px;color:#8f8a7d;letter-spacing:.08em;text-transform:uppercase}
+.hazard{height:7px;background:repeating-linear-gradient(-45deg,var(--amber) 0 14px,var(--coal) 14px 28px)}
+main{padding:28px 0 70px}
+h1{font-size:clamp(22px,3vw,31px);font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+h1 em{font-style:normal;color:var(--amber-deep)}
+.sub{color:var(--muted);font-size:14.5px;margin-bottom:20px;max-width:88ch}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.panel{padding:18px;position:sticky;top:86px}
+.lbl{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+input[type=text],input[type=search],input[type=number],input[type=time],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:9px 11px;font-size:14px;font-family:inherit;color:var(--ink);transition:.15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,149,0,.18)}
+textarea{resize:vertical;font-size:13px;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.mini{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:800;font-family:inherit;color:var(--ink);cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.mini:hover{border-color:var(--amber);color:var(--amber-deep);transform:translateY(-1px)}
+.mini:active{transform:scale(.97)}
+.mini.primary{background:linear-gradient(135deg,var(--amber),var(--amber-deep));border-color:var(--amber-deep);color:#1a1200;box-shadow:0 4px 12px rgba(255,149,0,.32)}
+.mini.map{background:linear-gradient(135deg,var(--map),#1b4fc0);border-color:#1b4fc0;color:#fff}
+.mini.pin{background:linear-gradient(135deg,var(--pin),#c2185b);border-color:#c2185b;color:#fff}
+.mini.danger{border-color:rgba(229,72,77,.4);color:var(--red)}
+.mini.danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.mini[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.blocks{margin-top:14px;display:grid;gap:7px}
+.blk{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700}
+.blk .bar{flex:1;height:7px;border-radius:5px;background:#ece7dc;overflow:hidden}
+.blk .bar i{display:block;height:100%;border-radius:5px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.blk .pc{font-size:11.5px;font-weight:800;color:var(--muted);min-width:34px;text-align:right}
+.tabs{display:flex;background:#f6f2e8;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{flex:1;min-width:120px;border:none;background:transparent;padding:13px 6px;font-size:13px;font-weight:800;font-family:inherit;color:var(--muted);cursor:pointer;position:relative;transition:.15s;display:flex;align-items:center;justify-content:center;gap:7px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--amber-deep);background:var(--surface)}
+.tab.on::after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--amber),var(--pin))}
+.tab .cnt{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e9e4d8;color:var(--muted)}
+.tab.on .cnt{background:rgba(255,149,0,.16);color:var(--amber-deep)}
+.body{padding:18px}
+.sect{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--amber-deep);margin:20px 0 10px;display:flex;align-items:center;gap:9px}
+.sect:first-child{margin-top:0}
+.sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:var(--muted)}
+.f.full{grid-column:1/-1}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.chip.ok{background:rgba(31,168,85,.14);color:var(--green)}
+.chip.warn{background:rgba(255,149,0,.16);color:var(--amber-deep)}
+.chip.bad{background:rgba(229,72,77,.14);color:var(--red)}
+.chip.info{background:rgba(47,111,237,.13);color:var(--map)}
+.chip.pin{background:rgba(255,61,139,.14);color:#c2185b}
+.nap{display:grid;gap:8px;margin-top:10px}
+.naprow{display:flex;align-items:center;gap:10px;font-size:13px;padding:9px 11px;border:1.5px solid var(--line);border-radius:11px;background:#fff}
+.naprow .k{flex:1;font-weight:700}
+.naprow .v{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .grow{flex:1}
+.list{max-height:620px;overflow:auto;padding-right:4px;scrollbar-color:var(--amber) #f6f2e8;scrollbar-width:thin}
+.list::-webkit-scrollbar{width:9px}
+.list::-webkit-scrollbar-track{background:#f6f2e8;border-radius:8px}
+.list::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--amber-deep));border-radius:8px;border:2px solid #f6f2e8}
+.row{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;padding:9px 11px;cursor:pointer;transition:.15s}
+.row:hover{border-color:var(--amber);transform:translateX(2px)}
+.row.sel{border-color:var(--pin);box-shadow:0 0 0 3px rgba(255,61,139,.12)}
+.row.drag{opacity:.4}
+.row.over{border-color:var(--map);border-style:dashed}
+.row.off{opacity:.55}
+.row input[type=checkbox]{width:16px;height:16px;accent-color:var(--pin);flex:none;cursor:pointer}
+.grip{flex:none;color:var(--steel);cursor:grab;font-size:14px;letter-spacing:-2px}
+.row .nm{flex:1;min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+.price{flex:none;font-size:13px;font-weight:800;color:var(--amber-deep);white-space:nowrap}
+.dep{flex:none;font-size:11px;color:var(--muted);white-space:nowrap}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ph{border:1.5px solid var(--line);border-radius:13px;background:#fff;padding:14px}
+.ph h4{font-size:13.5px;font-weight:800;margin-bottom:8px}
+.ph .stepper{display:flex;align-items:center;gap:8px}
+.ph .stepper button{width:30px;height:30px;border:1.5px solid var(--line);background:#f6f2e8;border-radius:9px;font-size:16px;font-weight:800;cursor:pointer;color:var(--ink);transition:.15s}
+.ph .stepper button:hover{background:var(--amber2);border-color:var(--amber-deep)}
+.ph .stepper b{font-size:18px;font-weight:800;min-width:28px;text-align:center}
+.ph .need{font-size:11.5px;color:var(--muted);margin-top:7px}
+.ph .track{height:6px;border-radius:4px;background:#ece7dc;overflow:hidden;margin-top:7px}
+.ph .track i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--acid));transition:width .4s}
+.days{display:grid;gap:8px}
+.day{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:8px 11px}
+.day .dn{width:34px;font-size:13px;font-weight:800}
+.day input[type=time]{width:110px}
+.day .sw{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;cursor:pointer}
+.day .sw input{width:16px;height:16px;accent-color:var(--red)}
+.day.closed{opacity:.6}
+.utm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.linkbox{margin-top:14px;padding:14px;border-radius:13px;background:linear-gradient(160deg,var(--coal),var(--coal2));color:#f5f2ea;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;word-break:break-all;border:1px solid rgba(255,149,0,.3)}
+.check{display:grid;gap:7px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding:9px 11px;border:1.5px solid var(--line);border-radius:11px;background:#fff}
+.ck .i{flex:none;font-weight:900;font-size:14px}
+.ck.done .i{color:var(--green)}
+.ck.todo .i{color:var(--amber-deep)}
+.ck.done{background:rgba(31,168,85,.05)}
+pre{margin:0;padding:14px;max-height:340px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.6;color:#2c2a25;background:var(--surface2);border:1px solid var(--line);border-radius:12px;white-space:pre-wrap;word-break:break-all;scrollbar-color:var(--amber) #f6f2e8;scrollbar-width:thin}
+pre::-webkit-scrollbar{width:9px}
+pre::-webkit-scrollbar-track{background:#f6f2e8}
+pre::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--amber-deep));border-radius:8px;border:2px solid #f6f2e8}
+.views{display:grid;gap:6px;margin-top:8px}
+.vw{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;cursor:pointer}
+.vw:hover{border-color:var(--map)}
+.vw .x{margin-left:auto;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;font-weight:800}
+.vw .x:hover{color:var(--red)}
+.scrim{position:fixed;inset:0;background:rgba(20,22,27,.5);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.25s;z-index:70}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(10,8,2,.25);transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.7,.2,1);z-index:80;display:flex;flex-direction:column}
+.drawer.show{transform:none}
+.dhead{padding:16px 18px;background:linear-gradient(160deg,var(--coal),var(--coal2));color:#f5f2ea;position:relative}
+.dhead .t{font-size:15px;font-weight:800;padding-right:36px}
+.dhead .s{font-size:12px;color:#b9b4a8;margin-top:4px}
+.dhead .x{position:absolute;top:12px;right:14px;border:none;background:rgba(255,255,255,.12);color:#fff;width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:16px;font-weight:800}
+.dhead .x:hover{background:var(--amber);color:#1a1200}
+.dbody{flex:1;overflow:auto;padding:16px 18px;scrollbar-color:var(--amber) #f6f2e8;scrollbar-width:thin}
+.dbody::-webkit-scrollbar{width:9px}
+.dbody::-webkit-scrollbar-track{background:#f6f2e8}
+.dbody::-webkit-scrollbar-thumb{background:linear-gradient(var(--amber),var(--amber-deep));border-radius:8px;border:2px solid #f6f2e8}
+.preview{border:1.5px solid var(--line);border-radius:13px;background:#fff;padding:13px;margin-top:12px}
+.preview .pv-t{font-size:14px;font-weight:800}
+.preview .pv-p{font-size:16px;font-weight:800;color:var(--amber-deep);margin-top:5px}
+.preview .pv-d{font-size:12px;color:var(--muted);margin-top:6px}
+.preview .pv-u{font-size:11px;color:var(--map);margin-top:7px;word-break:break-all}
+.dfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.err{color:var(--red);font-size:11.5px;font-weight:700;margin-top:5px;display:none}
+.f.bad input,.f.bad textarea{border-color:var(--red)}
+.f.bad .err{display:block}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--coal);color:#fff;font-size:13.5px;font-weight:700;padding:12px 20px;border-radius:12px;border:1px solid rgba(255,149,0,.5);opacity:0;pointer-events:none;transition:.3s;z-index:90;box-shadow:0 12px 30px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{border:none;background:var(--amber);color:#1a1200;font-weight:800;font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;font-family:inherit}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:13.5px}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}.panel{position:static}.fields,.utm,.photos{grid-template-columns:1fr}.ring .txt{display:none}}
+@media(max-width:620px){.dep,.grip{display:none}.tab{min-width:96px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <a class="logo" href="/"><span class="bolt">⚡</span><span>PROCAT.TECH<small>пульт локального продвижения</small></span></a>
+    <div class="ring">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/>
+        <circle id="ringArc" cx="22" cy="22" r="18" fill="none" stroke="url(#rg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113"/>
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9500"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient></defs>
+      </svg>
+      <span class="txt"><b id="ringPc">0%</b><span>готовность</span></span>
+    </div>
+  </div>
+  <div class="hazard"></div>
+</header>
+
+<main class="wrap">
+  <h1>Карточка, витрина, фото и ссылки: <em>рост в локальной выдаче</em></h1>
+  <p class="sub">Пульт держит данные двух точек, витрину из 21 позиции с реальными тарифами и залогами, план фото и режим работы, сверяет контакты с живым сайтом и собирает размеченные ссылки для Карт. Всё сохраняется в браузере; готовые тексты и CSV переносятся в кабинет Яндекс.Бизнеса.</p>
+
+  <div class="grid">
+    <div class="card panel">
+      <div class="lbl">Поиск по витрине</div>
+      <input type="search" id="q" placeholder="перфоратор, измерение, Makita…">
+      <div class="two">
+        <div><div class="lbl">Категория</div><select id="fCat"></select></div>
+        <div><div class="lbl">Статус</div><select id="fAct"><option value="all">Все</option><option value="on">В витрине</option><option value="off">Скрытые</option></select></div>
+      </div>
+      <div class="lbl">Сортировка</div>
+      <select id="fSort">
+        <option value="order">Ручной порядок</option>
+        <option value="name">По названию</option>
+        <option value="cheap">Цена от ↑</option>
+        <option value="exp">Цена от ↓</option>
+        <option value="dep">Залог ↓</option>
+      </select>
+      <div class="btns">
+        <button class="mini primary" id="bAdd">＋ Позиция</button>
+        <button class="mini" id="bAll">Выбрать все</button>
+        <button class="mini" id="bNone">Снять</button>
+      </div>
+      <div class="btns">
+        <button class="mini" id="bOn">Показать</button>
+        <button class="mini" id="bOff">Скрыть</button>
+        <button class="mini danger" id="bDel">Удалить</button>
+        <button class="mini" id="bUndo" disabled>↶ Вернуть</button>
+      </div>
+      <div class="lbl">Сохранённые виды</div>
+      <div class="btns"><button class="mini map" id="bSaveView">Сохранить текущий</button></div>
+      <div class="views" id="views"></div>
+      <div class="lbl">Готовность по блокам</div>
+      <div class="blocks" id="blocks"></div>
+      <div class="btns">
+        <button class="mini map" id="bNap">Сверить с сайтом</button>
+        <button class="mini" id="bReset">Сбросить всё</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab on" data-t="card">Карточка <span class="cnt" id="cCard">—</span></button>
+        <button class="tab" data-t="goods">Витрина <span class="cnt" id="cGoods">0</span></button>
+        <button class="tab" data-t="photo">Фото и режим <span class="cnt" id="cPhoto">—</span></button>
+        <button class="tab" data-t="links">Ссылки и экспорт <span class="cnt" id="cLinks">—</span></button>
+      </div>
+      <div class="body" id="main"></div>
+    </div>
+  </div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dhead"><button class="x" id="dX" aria-label="Закрыть">✕</button><div class="t" id="dT">Позиция</div><div class="s" id="dS">—</div></div>
+  <div class="dbody" id="dB"></div>
+  <div class="dfoot">
+    <button class="mini primary" id="dSave">Сохранить</button>
+    <button class="mini" id="dDup">Дублировать</button>
+    <button class="mini danger" id="dDel">Удалить</button>
+    <a class="mini map" id="dOpen" href="#" target="_blank" rel="noopener">Страница ↗</a>
+  </div>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var BASE='https://procat.tech/';
+var KEY='procat-local-v1';
+var DAYS=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+var SEED_GOODS=[
+['Виброплита Champion PC6036F','Дорожное',1500,1400,1300,10000,'vibroplita-champion-pc6036f'],
+['Перфоратор Makita HR5210C SDS-MAX','Перфораторы',2000,1900,1700,15000,'perforator-makita-hr5210c'],
+['Бензобур ADA GroundDrill-5','Бурение',2000,1800,1500,10000,'benzobur-ada-grounddrill-5'],
+['Лазерный уровень HILDA 4D','Измерение',1000,800,700,3000,'lazer-nivelir-hilda-4d'],
+['Болгарка Makita 9069S 230 мм','Резка',1500,1400,1300,5000,'bolgarka-makita-9069s'],
+['Нивелир ADA RUBER-32 + штатив + рейка','Измерение',2000,1800,1500,10000,'opticheskiy-nivelir-ada-ruber-32'],
+['Рубанок Bosch GHO 6500','Дерево',1500,1400,1300,5000,'rubanok-bosch-gho-6500'],
+['Пила дисковая DeWalt DWE 360 KS','Резка',1500,1400,1300,5000,'pila-diskovaya-dewalt-dwe360ks'],
+['Пистолет газовый Toua GFN3490CH-C','Монтаж',2500,2200,2000,10000,'gazoviy-pistolet-toua-gfn3490ch'],
+['Пистолет монтажный Toua GSN50E','Монтаж',2000,1900,1700,10000,'gazoviy-montazhniy-pistolet-toua-gsn50e'],
+['Лестница Алюмет DTLH 2.5','Высотное',1000,900,600,10000,'lestnica-alyumet-dtlh'],
+['Миксер ЗУБР МР-1600-2','Замес',700,600,500,5000,'mikser-zubr-mp-1600-2'],
+['Трубогиб ИНтех ТВ-1-200','Металл',1000,900,700,10000,'trubogib-inteh-tv-1-200'],
+['Шлифмашина DeWalt DWE6423','Шлифовка',1500,1300,1200,10000,'shlifmashina-dewalt-dwe6423'],
+['Склерометр ADA Schmidt Hammer 225','Измерение',1000,900,700,5000,'sklerometr-ada-schmidt-hammer'],
+['Баллон газовый 50 л НЗГА','Газовое',700,600,500,3000,'ballon-gazoviy-50l-nzga'],
+['Сварка ПП труб ПРОСВАР СР 160','Сварка',3500,3000,2500,25000,'prosvar-sr-160'],
+['Пирометр CEM DT-8863','Измерение',1000,900,700,5000,'termometr-pirometr-dt-8863'],
+['Колесо измерительное Elitech','Измерение',1000,900,700,5000,'izmeritelnoe-koleso-elitech'],
+['Дрель Интерскол Д-16/1050Р2','Сверление',1000,900,700,5000,'dreli-nizkooborotistaya-interskol'],
+['Заклёпочник SK5000 М4–М10','Монтаж',500,400,300,5000,'zaklepochnik-absolut-sk5000']];
+function seed(){
+  return {
+    org:{name:'Прокат инструмента PROCAT.TECH',cat:'Прокат строительного инструмента',phone:'8 925 360-36-80',oldPhone:'+7 926 585-97-28',site:BASE,
+      a1:'Московская обл., г. Серпухов, ул. Карла Маркса, д. 131',a2:'Московская обл., г.о. Чехов, п. Любучаны',
+      desc:'Прокат строительного и измерительного инструмента в Серпухове и п. Любучаны. Виброплиты, перфораторы, бензобуры, нивелиры, лазерные уровни, болгарки, пилы, миксеры, трубогибы, газовые пистолеты, лестницы и сварка ПП труб. Тариф ниже при аренде от 3 и от 7 суток, залог возвращается при возврате исправного инструмента. Выдача в день обращения, паспорт для договора. Ежедневно 8:00–20:00. Телефон 8 925 360-36-80.'},
+    hours:DAYS.map(function(d){return{d:d,o:'08:00',c:'20:00',closed:false};}),
+    photos:[{k:'Экстерьер',need:10,have:1},{k:'Интерьер',need:5,have:0},{k:'Товары',need:20,have:1},{k:'Вход и вывеска',need:3,have:0},{k:'Оборудование',need:5,have:0},{k:'Логотип',need:1,have:0}],
+    goods:SEED_GOODS.map(function(g,i){return{id:'g'+(i+1),name:g[0],cat:g[1],p1:g[2],p3:g[3],p7:g[4],dep:g[5],slug:g[6],on:true,order:i};}),
+    services:[
+      {id:'s1',name:'Прокат инструмента посуточно',price:300,desc:'Аренда от 1 суток, тариф снижается от 3 и от 7 суток.'},
+      {id:'s2',name:'Подбор инструмента под задачу',price:0,desc:'Подскажем модель, оснастку и расходники под работу.'},
+      {id:'s3',name:'Выдача в день обращения',price:0,desc:'Подтверждаем наличие и выдаём в день заявки.'},
+      {id:'s4',name:'Замена инструмента при поломке',price:0,desc:'Оперативно меняем на исправный при поломке не по вине арендатора.'},
+      {id:'s5',name:'Консультация по расходникам',price:0,desc:'Буры, диски, круги, венчики, газ и гвозди под задачу.'}],
+    utm:{source:'yandex',medium:'maps',campaign:'business',content:'serpukhov',term:''},
+    views:[],nap:null
+  };
+}
+var S=seed(), tab='card', view={q:'',cat:'all',act:'all',sort:'order'}, sel={}, undo=[], drawerId=null, dragId=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({org:S.org,hours:S.hours,photos:S.photos,goods:S.goods,services:S.services,utm:S.utm,views:S.views}));}catch(e){}}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){['org','hours','photos','goods','services','utm','views'].forEach(function(k){if(o[k])S[k]=o[k];});}}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function money(n){return (n||0).toLocaleString('ru-RU');}
+function toast(msg,label,fn){var el=$('toast');el.innerHTML='';var s=document.createElement('span');s.textContent=msg;el.appendChild(s);
+ if(label){var b=document.createElement('button');b.textContent=label;b.onclick=function(){el.classList.remove('show');fn&&fn();};el.appendChild(b);}
+ el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},label?6500:2400);}
+function snap(label){undo.push({label:label,data:JSON.stringify({goods:S.goods,services:S.services,photos:S.photos,hours:S.hours,org:S.org})});if(undo.length>25)undo.shift();$('bUndo').disabled=false;}
+function doUndo(){var u=undo.pop();if(!u)return;var d=JSON.parse(u.data);S.goods=d.goods;S.services=d.services;S.photos=d.photos;S.hours=d.hours;S.org=d.org;
+ $('bUndo').disabled=!undo.length;save();renderAll();toast('Отменено: '+u.label);}
+function cats(){var set={};S.goods.forEach(function(g){set[g.cat]=1;});return Object.keys(set).sort();}
+function filtered(){
+  var q=view.q.toLowerCase();
+  var arr=S.goods.filter(function(g){
+    if(view.cat!=='all'&&g.cat!==view.cat)return false;
+    if(view.act==='on'&&!g.on)return false;
+    if(view.act==='off'&&g.on)return false;
+    if(q&&(g.name+' '+g.cat+' '+g.slug).toLowerCase().indexOf(q)===-1)return false;
+    return true;});
+  arr.sort(function(a,b){
+    if(view.sort==='name')return a.name.localeCompare(b.name,'ru');
+    if(view.sort==='cheap')return a.p7-b.p7;
+    if(view.sort==='exp')return b.p7-a.p7;
+    if(view.sort==='dep')return b.dep-a.dep;
+    return a.order-b.order;});
+  return arr;
+}
+function scores(){
+  var o=S.org;
+  var card=[o.name,o.cat,o.phone,o.site,o.a1,o.a2,o.desc.length>=120?o.desc:''].filter(Boolean).length/7;
+  var hrs=S.hours.filter(function(h){return h.closed||(h.o&&h.c);}).length/7;
+  var ph=S.photos.reduce(function(a,p){return a+Math.min(1,p.have/p.need);},0)/S.photos.length;
+  var gd=Math.min(1,S.goods.filter(function(g){return g.on;}).length/15)*.7+Math.min(1,S.services.length/4)*.3;
+  var lk=(S.utm.content?0.5:0)+(S.nap&&S.nap.ok?0.5:0);
+  return {card:card,hrs:hrs,photo:ph,goods:gd,links:lk,total:(card+hrs+ph+gd+lk)/5};
+}
+function renderRing(){
+  var s=scores(), pc=Math.round(s.total*100);
+  $('ringPc').textContent=pc+'%';
+  $('ringArc').setAttribute('stroke-dashoffset',String(113-113*s.total));
+  var rows=[['Карточка',s.card,'#ff9500'],['Режим',s.hrs,'#ffb340'],['Фото',s.photo,'#3ddc84'],['Витрина',s.goods,'#2f6fed'],['Ссылки',s.links,'#ff3d8b']];
+  $('blocks').innerHTML=rows.map(function(r){
+    return '<div class="blk"><span style="min-width:66px">'+r[0]+'</span><span class="bar"><i style="width:'+Math.round(r[1]*100)+'%;background:'+r[2]+'"></i></span><span class="pc">'+Math.round(r[1]*100)+'%</span></div>';}).join('');
+  $('cCard').textContent=Math.round(s.card*100)+'%';
+  $('cGoods').textContent=S.goods.filter(function(g){return g.on;}).length;
+  $('cPhoto').textContent=Math.round(s.photo*100)+'%';
+  $('cLinks').textContent=S.nap?(S.nap.ok?'ok':'!'):'—';
+}
+function renderViews(){
+  $('views').innerHTML=S.views.length?S.views.map(function(v,i){
+    return '<div class="vw" data-i="'+i+'"><span>'+esc(v.name)+'</span><button class="x" data-x="'+i+'" title="Удалить">✕</button></div>';}).join(''):'<div class="empty" style="padding:8px;font-size:12px">Видов пока нет</div>';
+}
+function napBlock(){
+  if(!S.nap)return '<div class="empty">Нажмите «Сверить с сайтом» — пульт прочитает главную и сравнит контакты.</div>';
+  if(S.nap.error)return '<div class="naprow"><span class="k">Сайт недоступен</span><span class="chip bad">ошибка</span></div><div class="empty" style="padding:8px">'+esc(S.nap.error)+'</div>';
+  return '<div class="nap">'+S.nap.rows.map(function(r){
+    return '<div class="naprow"><span class="k">'+esc(r.k)+'</span><span class="v">'+esc(r.v)+'</span><span class="chip '+(r.ok?'ok':'bad')+'">'+(r.ok?'совпадает':'нет на сайте')+'</span></div>';}).join('')+'</div>';
+}
+function cardText(){
+  var o=S.org;
+  return o.desc+'\n\nАдреса выдачи:\n• '+o.a1+'\n• '+o.a2+'\nТелефон: '+o.phone+'\nРежим: '+hoursText()+'\nСайт: '+utmLink();
+}
+function hoursText(){
+  var open=S.hours.filter(function(h){return !h.closed;});
+  if(!open.length)return 'закрыто';
+  var same=open.every(function(h){return h.o===open[0].o&&h.c===open[0].c;});
+  if(same&&open.length===7)return 'Ежедневно '+open[0].o+'–'+open[0].c;
+  if(same)return open.map(function(h){return h.d;}).join(', ')+' '+open[0].o+'–'+open[0].c;
+  return S.hours.map(function(h){return h.d+' '+(h.closed?'выходной':h.o+'–'+h.c);}).join('; ');
+}
+function utmLink(){
+  var u=S.utm,p=[];
+  ['source','medium','campaign','content','term'].forEach(function(k){if(u[k])p.push('utm_'+k+'='+encodeURIComponent(u[k]));});
+  return BASE+(p.length?'?'+p.join('&'):'');
+}
+function goodsCsv(){
+  var lines=['\uFEFFНазвание;Категория;Цена от, ₽;Единица;Залог, ₽;Описание;Ссылка'];
+  filtered().forEach(function(g){
+    var d='1 сутки '+money(g.p1)+' ₽, от 3 суток '+money(g.p3)+' ₽/сут, от 7 суток '+money(g.p7)+' ₽/сут. Залог '+money(g.dep)+' ₽ возвращается.';
+    lines.push([g.name,g.cat,g.p7,'сутки',g.dep,d,BASE+'products/'+g.slug+'.html'].join(';'));});
+  return lines.join('\n');
+}
+function servicesCsv(){
+  var lines=['\uFEFFУслуга;Цена, ₽;Описание'];
+  S.services.forEach(function(s){lines.push([s.name,s.price||0,s.desc].join(';'));});
+  return lines.join('\n');
+}
+function checklist(){
+  var s=scores(),o=S.org,items=[];
+  items.push([o.phone.indexOf('925 360')>-1,'Телефон в карточке: '+o.phone+' (старый '+o.oldPhone+' убрать или скрыть)']);
+  items.push([s.hrs===1,'Режим работы заполнен: '+hoursText()]);
+  items.push([o.desc.length>=120,'Описание организации ≥120 символов (сейчас '+o.desc.length+')']);
+  items.push([S.goods.filter(function(g){return g.on;}).length>=15,'В витрине ≥15 позиций с ценами (сейчас '+S.goods.filter(function(g){return g.on;}).length+')']);
+  items.push([S.services.length>=4,'Услуг не меньше 4 (сейчас '+S.services.length+')']);
+  S.photos.forEach(function(p){items.push([p.have>=p.need,'Фото «'+p.k+'»: '+p.have+' из '+p.need]);});
+  items.push([!!S.utm.content,'Ссылка с UTM-меткой content='+ (S.utm.content||'—')]);
+  items.push([!!(S.nap&&S.nap.ok),'Контакты карточки совпадают с сайтом (NAP)']);
+  items.push([false,'Собирать отзывы после каждой выдачи — просить клиента при возврате залога']);
+  return items;
+}
+function renderMain(){
+  var m=$('main'),h='';
+  if(tab==='card'){
+    var o=S.org;
+    h+='<div class="sect">Данные организации</div><div class="fields">'+
+      f('name','Название',o.name)+f('cat','Категория',o.cat)+f('phone','Телефон (как на сайте)',o.phone)+f('oldPhone','Старый телефон в карточке',o.oldPhone)+
+      f('site','Сайт',o.site)+f('a1','Адрес точки 1',o.a1)+f('a2','Адрес точки 2',o.a2)+
+      '<div class="f full"><label>Описание для карточки</label><textarea id="o_desc" rows="5">'+esc(o.desc)+'</textarea></div></div>'+
+      '<div class="btns"><button class="mini primary" id="bCopyDesc">Копировать описание</button><button class="mini" id="bGenDesc">Собрать из витрины</button></div>'+
+      '<div class="sect">Сверка контактов с сайтом</div>'+napBlock()+
+      '<div class="sect">Готовый текст для кабинета</div><pre id="cardPre">'+esc(cardText())+'</pre>'+
+      '<div class="btns"><button class="mini map" id="bCopyCard">Копировать всё</button></div>';
+  }
+  if(tab==='goods'){
+    var arr=filtered();
+    h+='<div class="toolbar"><span class="chip info">'+arr.length+' из '+S.goods.length+'</span>'+
+      '<span class="chip pin">выбрано: '+Object.keys(sel).length+'</span><span class="grow"></span>'+
+      '<button class="mini" id="bCsv">CSV витрины</button><button class="mini" id="bCsvS">CSV услуг</button></div>'+
+      '<div class="list" id="list">'+(arr.length?arr.map(function(g){
+        return '<div class="row'+(sel[g.id]?' sel':'')+(g.on?'':' off')+'" data-id="'+g.id+'" draggable="true">'+
+          '<input type="checkbox" '+(sel[g.id]?'checked':'')+' aria-label="Выбрать">'+
+          '<span class="grip" title="Перетащите для порядка">⠿</span>'+
+          '<span class="nm">'+esc(g.name)+'<small>'+esc(g.cat)+' · 1 сут '+money(g.p1)+' ₽ · от 3 сут '+money(g.p3)+' ₽</small></span>'+
+          '<span class="dep">залог '+money(g.dep)+' ₽</span>'+
+          '<span class="price">от '+money(g.p7)+' ₽</span>'+
+          '<span class="chip '+(g.on?'ok':'warn')+'">'+(g.on?'в витрине':'скрыт')+'</span></div>';}).join(''):'<div class="empty">Ничего не найдено. Измените фильтр или добавьте позицию.</div>')+'</div>'+
+      '<div class="sect">Услуги</div><div class="list" style="max-height:260px">'+S.services.map(function(s){
+        return '<div class="row" data-sid="'+s.id+'"><span class="nm">'+esc(s.name)+'<small>'+esc(s.desc)+'</small></span><span class="price">'+(s.price?money(s.price)+' ₽':'бесплатно')+'</span></div>';}).join('')+'</div>';
+  }
+  if(tab==='photo'){
+    h+='<div class="sect">План фотографий</div><div class="photos">'+S.photos.map(function(p,i){
+      var pc=Math.min(100,Math.round(p.have/p.need*100));
+      return '<div class="ph"><h4>'+esc(p.k)+'</h4><div class="stepper"><button data-ph="-" data-i="'+i+'">−</button><b>'+p.have+'</b><button data-ph="+" data-i="'+i+'">+</button></div>'+
+        '<div class="need">цель '+p.need+' шт · '+pc+'%</div><div class="track"><i style="width:'+pc+'%"></i></div></div>';}).join('')+'</div>'+
+      '<div class="sect">Режим работы</div><div class="days">'+S.hours.map(function(d,i){
+        return '<div class="day'+(d.closed?' closed':'')+'"><span class="dn">'+d.d+'</span>'+
+          '<input type="time" data-h="o" data-i="'+i+'" value="'+d.o+'" '+(d.closed?'disabled':'')+'>'+
+          '<input type="time" data-h="c" data-i="'+i+'" value="'+d.c+'" '+(d.closed?'disabled':'')+'>'+
+          '<label class="sw"><input type="checkbox" data-h="x" data-i="'+i+'" '+(d.closed?'checked':'')+'>выходной</label></div>';}).join('')+'</div>'+
+      '<div class="btns"><button class="mini primary" id="bAllDays">Все дни 8:00–20:00</button><button class="mini" id="bCopyHours">Копировать режим</button></div>'+
+      '<div class="sect">Что снимать</div><div class="check">'+[
+        'Фасад точки и вывеска днём, чтобы адрес узнавался с улицы',
+        'Витрина со стеллажами инструмента — общий план и 2–3 крупных',
+        'Каждая ходовая позиция отдельным кадром на нейтральном фоне',
+        'Выдача: стойка, договор, залог — показывает прозрачность условий',
+        'Инструмент в работе на объекте (с разрешения клиента)'].map(function(t){return '<div class="ck todo"><span class="i">•</span><span>'+esc(t)+'</span></div>';}).join('')+'</div>';
+  }
+  if(tab==='links'){
+    var u=S.utm;
+    h+='<div class="sect">Размеченная ссылка для карточки</div><div class="utm">'+
+      f('utm_source','utm_source',u.source)+f('utm_medium','utm_medium',u.medium)+f('utm_campaign','utm_campaign',u.campaign)+
+      f('utm_content','utm_content (точка)',u.content)+f('utm_term','utm_term (необязательно)',u.term)+'</div>'+
+      '<div class="linkbox" id="linkBox">'+esc(utmLink())+'</div>'+
+      '<div class="btns"><button class="mini pin" id="bCopyLink">Копировать ссылку</button>'+
+      '<button class="mini" data-utm="serpukhov">Точка Серпухов</button><button class="mini" data-utm="lyubuchany">Точка Любучаны</button></div>'+
+      '<div class="sect">Чек-лист внедрения</div><div class="check">'+checklist().map(function(c){
+        return '<div class="ck '+(c[0]?'done':'todo')+'"><span class="i">'+(c[0]?'✓':'○')+'</span><span>'+esc(c[1])+'</span></div>';}).join('')+'</div>'+
+      '<div class="sect">Экспорт</div><div class="btns">'+
+      '<button class="mini primary" id="bCsv2">CSV витрины</button><button class="mini" id="bCsvS2">CSV услуг</button>'+
+      '<button class="mini map" id="bJson">JSON состояния</button><button class="mini" id="bCopyCheck">Копировать чек-лист</button></div>'+
+      '<pre style="margin-top:12px">'+esc(goodsCsv().split('\n').slice(0,6).join('\n')+'\n…')+'</pre>';
+  }
+  m.innerHTML=h;
+  bindMain();
+}
+function f(id,label,val){return '<div class="f"><label>'+esc(label)+'</label><input type="text" id="o_'+id+'" value="'+esc(val)+'"></div>';}
+function bindMain(){
+  ['name','cat','phone','oldPhone','site','a1','a2'].forEach(function(k){
+    var el=$('o_'+k);if(!el)return;
+    el.addEventListener('input',function(){S.org[k]=this.value;save();renderRing();var p=$('cardPre');if(p)p.textContent=cardText();});
+  });
+  var d=$('o_desc');if(d)d.addEventListener('input',function(){S.org.desc=this.value;save();renderRing();var p=$('cardPre');if(p)p.textContent=cardText();});
+  ['source','medium','campaign','content','term'].forEach(function(k){
+    var el=$('o_utm_'+k);if(!el)return;
+    el.addEventListener('input',function(){S.utm[k]=this.value.trim();save();renderRing();$('linkBox').textContent=utmLink();var p=$('cardPre');if(p)p.textContent=cardText();});
+  });
+  on('bCopyDesc',function(){copy(S.org.desc);});
+  on('bGenDesc',function(){
+    var top=S.goods.filter(function(g){return g.on;}).slice(0,12).map(function(g){return g.name;}).join(', ');
+    S.org.desc='Прокат строительного и измерительного инструмента в Серпухове и п. Любучаны. В наличии: '+top+'. Аренда от 1 суток, тариф ниже от 3 и от 7 суток, залог возвращается при возврате исправного инструмента. Выдача в день обращения, для договора нужен паспорт. Ежедневно 8:00–20:00. Телефон '+S.org.phone+'.';
+    save();renderAll();toast('Описание собрано из витрины');});
+  on('bCopyCard',function(){copy(cardText());});
+  on('bCsv',downloadGoods);on('bCsv2',downloadGoods);
+  on('bCsvS',downloadServices);on('bCsvS2',downloadServices);
+  on('bJson',function(){dl('procat-local.json',JSON.stringify(S,null,2),'application/json;charset=utf-8');toast('JSON скачан ✓');});
+  on('bCopyCheck',function(){copy(checklist().map(function(c){return (c[0]?'[x] ':'[ ] ')+c[1];}).join('\n'));});
+  on('bCopyLink',function(){copy(utmLink());});
+  on('bCopyHours',function(){copy(hoursText());});
+  on('bAllDays',function(){snap('режим работы');S.hours.forEach(function(h){h.o='08:00';h.c='20:00';h.closed=false;});save();renderAll();toast('Все дни 8:00–20:00','Вернуть',doUndo);});
+  document.querySelectorAll('[data-utm]').forEach(function(b){b.addEventListener('click',function(){S.utm.content=this.getAttribute('data-utm');save();renderAll();toast('Метка точки: '+S.utm.content);});});
+  document.querySelectorAll('[data-ph]').forEach(function(b){b.addEventListener('click',function(){
+    var i=+this.getAttribute('data-i'),s=this.getAttribute('data-ph');
+    S.photos[i].have=Math.max(0,S.photos[i].have+(s==='+'?1:-1));save();renderAll();});});
+  document.querySelectorAll('[data-h]').forEach(function(el){el.addEventListener('change',function(){
+    var i=+this.getAttribute('data-i'),k=this.getAttribute('data-h');
+    if(k==='x')S.hours[i].closed=this.checked;else S.hours[i][k]=this.value;
+    save();renderAll();});});
+  var list=$('list');
+  if(list){
+    list.addEventListener('click',function(e){
+      var row=e.target.closest('.row');if(!row)return;
+      var id=row.getAttribute('data-id');
+      if(e.target.tagName==='INPUT'){if(e.target.checked)sel[id]=1;else delete sel[id];renderMain();return;}
+      openDrawer(id);
+    });
+    list.addEventListener('dragstart',function(e){var r=e.target.closest('.row');if(!r)return;dragId=r.getAttribute('data-id');r.classList.add('drag');e.dataTransfer.effectAllowed='move';});
+    list.addEventListener('dragend',function(e){var r=e.target.closest('.row');if(r)r.classList.remove('drag');dragId=null;document.querySelectorAll('.over').forEach(function(x){x.classList.remove('over');});});
+    list.addEventListener('dragover',function(e){e.preventDefault();var r=e.target.closest('.row');if(!r||r.getAttribute('data-id')===dragId)return;document.querySelectorAll('.over').forEach(function(x){x.classList.remove('over');});r.classList.add('over');});
+    list.addEventListener('drop',function(e){
+      e.preventDefault();var r=e.target.closest('.row');if(!r||!dragId)return;
+      var to=r.getAttribute('data-id');if(to===dragId)return;
+      snap('порядок витрины');
+      var arr=S.goods.slice().sort(function(a,b){return a.order-b.order;});
+      var from=arr.findIndex(function(g){return g.id===dragId;});
+      var item=arr.splice(from,1)[0];
+      var ti=arr.findIndex(function(g){return g.id===to;});
+      arr.splice(ti,0,item);arr.forEach(function(g,i){g.order=i;});
+      view.sort='order';$('fSort').value='order';save();renderAll();toast('Порядок обновлён','Вернуть',doUndo);
+    });
+    document.querySelectorAll('[data-sid]').forEach(function(r){r.addEventListener('click',function(){openService(this.getAttribute('data-sid'));});});
+  }
+}
+function on(id,fn){var el=$(id);if(el)el.addEventListener('click',fn);}
+function copy(t){
+  function ok(){toast('Скопировано ✓');}
+  function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){toast('Не удалось скопировать');}document.body.removeChild(ta);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+}
+function dl(name,text,mime){var b=new Blob([text],{type:mime}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},500);}
+function downloadGoods(){dl('procat-vitrina.csv',goodsCsv(),'text/csv;charset=utf-8');toast('CSV витрины скачан ✓');}
+function downloadServices(){dl('procat-uslugi.csv',servicesCsv(),'text/csv;charset=utf-8');toast('CSV услуг скачан ✓');}
+function openDrawer(id){
+  drawerId=id;
+  var g=id?S.goods.filter(function(x){return x.id===id;})[0]:{id:'',name:'',cat:cats()[0]||'Инструмент',p1:1000,p3:900,p7:700,dep:5000,slug:'',on:true};
+  $('dT').textContent=id?'Позиция витрины':'Новая позиция';
+  $('dS').textContent=id?g.cat:'Заполните карточку — она попадёт в витрину и CSV';
+  $('dOpen').href=g.slug?BASE+'products/'+g.slug+'.html':BASE;
+  $('dDup').style.display=id?'':'none';$('dDel').style.display=id?'':'none';
+  $('dB').innerHTML='<div class="fields">'+
+    '<div class="f full" id="w_name"><label>Название</label><input type="text" id="g_name" value="'+esc(g.name)+'"><div class="err">Укажите название</div></div>'+
+    '<div class="f"><label>Категория</label><input type="text" id="g_cat" value="'+esc(g.cat)+'" list="catList"><datalist id="catList">'+cats().map(function(c){return '<option value="'+esc(c)+'">';}).join('')+'</datalist></div>'+
+    '<div class="f"><label>Slug страницы</label><input type="text" id="g_slug" value="'+esc(g.slug)+'" placeholder="bez-probela-latinicej"></div>'+
+    '<div class="f"><label>1 сутки, ₽</label><input type="number" id="g_p1" value="'+g.p1+'" min="0" step="50"></div>'+
+    '<div class="f"><label>от 3 суток, ₽/сут</label><input type="number" id="g_p3" value="'+g.p3+'" min="0" step="50"></div>'+
+    '<div class="f"><label>от 7 суток, ₽/сут</label><input type="number" id="g_p7" value="'+g.p7+'" min="0" step="50"></div>'+
+    '<div class="f"><label>Залог, ₽</label><input type="number" id="g_dep" value="'+g.dep+'" min="0" step="500"></div>'+
+    '<div class="f full"><label>Показывать в витрине</label><select id="g_on"><option value="1"'+(g.on?' selected':'')+'>Да</option><option value="0"'+(g.on?'':' selected')+'>Скрыть</option></select></div>'+
+    '</div><div class="preview" id="pv"></div>';
+  ['g_name','g_cat','g_slug','g_p1','g_p3','g_p7','g_dep','g_on'].forEach(function(k){
+    var el=$(k);if(el)el.addEventListener('input',preview);});
+  preview();
+  $('drawer').classList.add('show');$('drawer').setAttribute('aria-hidden','false');$('scrim').classList.add('show');
+}
+function readForm(){
+  return {name:$('g_name').value.trim(),cat:$('g_cat').value.trim()||'Инструмент',slug:$('g_slug').value.trim(),
+    p1:+$('g_p1').value||0,p3:+$('g_p3').value||0,p7:+$('g_p7').value||0,dep:+$('g_dep').value||0,on:$('g_on').value==='1'};
+}
+function preview(){
+  var g=readForm();
+  $('pv').innerHTML='<div class="pv-t">'+esc(g.name||'Название позиции')+'</div>'+
+    '<div class="pv-p">от '+money(g.p7)+' ₽ / сутки</div>'+
+    '<div class="pv-d">1 сутки '+money(g.p1)+' ₽ · от 3 суток '+money(g.p3)+' ₽ · залог '+money(g.dep)+' ₽ возвращается</div>'+
+    '<div class="pv-u">'+esc(g.slug?BASE+'products/'+g.slug+'.html':BASE)+'</div>';
+}
+function closeDrawer(){$('drawer').classList.remove('show');$('drawer').setAttribute('aria-hidden','true');$('scrim').classList.remove('show');drawerId=null;}
+function openService(id){
+  var s=S.services.filter(function(x){return x.id===id;})[0];if(!s)return;
+  drawerId=null;
+  $('dT').textContent='Услуга';$('dS').textContent='Правится сразу и попадает в CSV услуг';
+  $('dDup').style.display='none';$('dDel').style.display='';
+  $('dOpen').href=BASE;
+  $('dB').innerHTML='<div class="fields"><div class="f full"><label>Название</label><input type="text" id="s_name" value="'+esc(s.name)+'"></div>'+
+    '<div class="f"><label>Цена от, ₽ (0 — бесплатно)</label><input type="number" id="s_price" value="'+s.price+'" min="0" step="50"></div>'+
+    '<div class="f full"><label>Описание</label><textarea id="s_desc" rows="4">'+esc(s.desc)+'</textarea></div></div>';
+  $('dSave').onclick=function(){s.name=$('s_name').value.trim()||s.name;s.price=+$('s_price').value||0;s.desc=$('s_desc').value.trim();save();renderAll();closeDrawer();toast('Услуга сохранена');};
+  $('dDel').onclick=function(){snap('удаление услуги');S.services=S.services.filter(function(x){return x.id!==id;});save();renderAll();closeDrawer();toast('Услуга удалена','Вернуть',doUndo);};
+  $('drawer').classList.add('show');$('scrim').classList.add('show');
+}
+function napCheck(){
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var t=ctl?setTimeout(function(){ctl.abort();},12000):null;
+  fetch(BASE,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(t)clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
+  .then(function(html){
+    var o=S.org,rows=[];
+    function has(s){return html.indexOf(s)!==-1;}
+    rows.push({k:'Телефон',v:o.phone,ok:has(o.phone)||has('79253603680')});
+    rows.push({k:'Адрес Серпухов',v:'Карла Маркса, 131',ok:has('Карла Маркса')&&has('131')});
+    rows.push({k:'Точка Любучаны',v:'Любучаны',ok:has('Любучаны')});
+    rows.push({k:'Режим 8:00–20:00',v:hoursText(),ok:has('8:00')&&has('20:00')});
+    rows.push({k:'Сайт в карточке',v:o.site,ok:has('procat.tech')});
+    var ok=rows.every(function(r){return r.ok;});
+    S.nap={ok:ok,rows:rows,when:new Date().toISOString()};
+    save();renderAll();toast(ok?'Контакты совпадают с сайтом':'Есть расхождения с сайтом');
+  }).catch(function(e){if(t)clearTimeout(t);S.nap={error:String(e&&e.message||e)};renderAll();toast('Не удалось прочитать сайт');});
+}
+function renderAll(){renderRing();renderViews();renderMain();}
+$('q').addEventListener('input',function(){view.q=this.value;if(tab!=='goods'){tab='goods';setTab();}else renderMain();});
+$('fCat').addEventListener('change',function(){view.cat=this.value;renderMain();});
+$('fAct').addEventListener('change',function(){view.act=this.value;renderMain();});
+$('fSort').addEventListener('change',function(){view.sort=this.value;renderMain();});
+$('bAdd').addEventListener('click',function(){openDrawer(null);});
+$('bAll').addEventListener('click',function(){filtered().forEach(function(g){sel[g.id]=1;});renderMain();});
+$('bNone').addEventListener('click',function(){sel={};renderMain();});
+$('bOn').addEventListener('click',function(){var ids=Object.keys(sel);if(!ids.length){toast('Сначала отметьте позиции');return;}snap('показ позиций');S.goods.forEach(function(g){if(sel[g.id])g.on=true;});save();renderAll();toast('Показано: '+ids.length,'Вернуть',doUndo);});
+$('bOff').addEventListener('click',function(){var ids=Object.keys(sel);if(!ids.length){toast('Сначала отметьте позиции');return;}snap('скрытие позиций');S.goods.forEach(function(g){if(sel[g.id])g.on=false;});save();renderAll();toast('Скрыто: '+ids.length,'Вернуть',doUndo);});
+$('bDel').addEventListener('click',function(){var ids=Object.keys(sel);if(!ids.length){toast('Сначала отметьте позиции');return;}snap('удаление '+ids.length+' позиций');S.goods=S.goods.filter(function(g){return !sel[g.id];});sel={};save();renderAll();toast('Удалено: '+ids.length,'Вернуть',doUndo);});
+$('bUndo').addEventListener('click',doUndo);
+$('bNap').addEventListener('click',napCheck);
+$('bReset').addEventListener('click',function(){snap('полный сброс');var s=seed();S.org=s.org;S.hours=s.hours;S.photos=s.photos;S.goods=s.goods;S.services=s.services;S.utm=s.utm;S.nap=null;sel={};save();renderAll();toast('Данные возвращены к исходным','Вернуть',doUndo);});
+$('bSaveView').addEventListener('click',function(){
+  var name=prompt('Название вида','Вид '+(S.views.length+1));if(!name)return;
+  S.views.push({name:name,v:Object.assign({},view)});save();renderViews();toast('Вид сохранён');});
+$('views').addEventListener('click',function(e){
+  var x=e.target.closest('[data-x]');
+  if(x){S.views.splice(+x.getAttribute('data-x'),1);save();renderViews();toast('Вид удалён');return;}
+  var v=e.target.closest('.vw');if(!v)return;
+  var item=S.views[+v.getAttribute('data-i')];if(!item)return;
+  view=Object.assign({},item.v);$('q').value=view.q;$('fAct').value=view.act;$('fSort').value=view.sort;
+  fillCats();$('fCat').value=view.cat;tab='goods';setTab();toast('Вид применён: '+item.name);
+});
+document.querySelector('.tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;tab=t.getAttribute('data-t');setTab();});
+function setTab(){document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-t')===tab);});renderMain();}
+$('dX').addEventListener('click',closeDrawer);
+$('scrim').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+$('dSave').onclick=function(){
+  var g=readForm();
+  if(!g.name){$('w_name').classList.add('bad');return;}
+  $('w_name').classList.remove('bad');
+  if(drawerId){var t=S.goods.filter(function(x){return x.id===drawerId;})[0];if(t){snap('правка позиции');Object.assign(t,g);}}
+  else{snap('новая позиция');g.id='g'+Date.now();g.order=S.goods.length;S.goods.push(g);}
+  save();renderAll();closeDrawer();toast('Сохранено');
+};
+$('dDup').onclick=function(){
+  var t=S.goods.filter(function(x){return x.id===drawerId;})[0];if(!t)return;
+  snap('дублирование');var c=Object.assign({},t);c.id='g'+Date.now();c.name=t.name+' (копия)';c.order=S.goods.length;S.goods.push(c);
+  save();renderAll();closeDrawer();toast('Позиция продублирована','Вернуть',doUndo);
+};
+$('dDel').onclick=function(){
+  if(!drawerId)return;snap('удаление позиции');S.goods=S.goods.filter(function(x){return x.id!==drawerId;});delete sel[drawerId];
+  save();renderAll();closeDrawer();toast('Позиция удалена','Вернуть',doUndo);
+};
+function fillCats(){
+  var c=cats(),cur=view.cat;
+  $('fCat').innerHTML='<option value="all">Все категории</option>'+c.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('');
+  $('fCat').value=c.indexOf(cur)>-1?cur:'all';view.cat=$('fCat').value;
+}
+load();fillCats();renderAll();
+})();
+</script>
+</body>
+</html>
