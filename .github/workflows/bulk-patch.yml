@@ -1,0 +1,125 @@
+name: bulk-patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: 'Файлы (через пробел, маски поддерживаются)'
+        default: 'products/*.html policy.html'
+      anchor:
+        description: 'Строка-якорь, перед которой вставлять'
+        default: '</head>'
+      snippet:
+        description: 'Код для вставки'
+        default: '<script src="/metrics.js" defer></script>'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Создать metrics.js если нет и вставить сниппет
+        env:
+          FILES: ${{ github.event.inputs.files }}
+          ANCHOR: ${{ github.event.inputs.anchor }}
+          SNIPPET: ${{ github.event.inputs.snippet }}
+        run: |
+          python3 - <<'PY'
+          import os, glob
+
+          METRICS = """/* PROCAT.TECH — единый счётчик Яндекс.Метрики для всех страниц.
+             Подключение: <script src="/metrics.js" defer></script> перед </head>.
+             В index.html счётчик уже встроен — там этот файл НЕ подключать. */
+          (function () {
+            "use strict";
+            if (window.__procatMetrika) return;
+            window.__procatMetrika = true;
+
+            var COUNTER_ID = 113257365;
+            var SRC = "https://mc.yandex.ru/metrika/tag.js";
+
+            for (var j = 0; j < document.scripts.length; j++) {
+              if (document.scripts[j].src === SRC) return;
+            }
+
+            (function (m, e, t, r, i, k, a) {
+              m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+              m[i].l = 1 * new Date();
+              k = e.createElement(t);
+              a = e.getElementsByTagName(t)[0];
+              k.async = 1;
+              k.src = r;
+              a.parentNode.insertBefore(k, a);
+            })(window, document, "script", SRC, "ym");
+
+            window.ym(COUNTER_ID, "init", {
+              clickmap: true,
+              trackLinks: true,
+              accurateTrackBounce: true,
+              webvisor: true,
+              ecommerce: "dataLayer"
+            });
+
+            function send(action, label) {
+              try {
+                if (typeof window.ym === "function") {
+                  window.ym(COUNTER_ID, "params", { action: action, label: label || "", page: location.pathname });
+                }
+              } catch (e) {}
+            }
+
+            document.addEventListener("click", function (e) {
+              var a = e.target && e.target.closest ? e.target.closest("a") : null;
+              if (!a) return;
+              var href = a.getAttribute("href") || "";
+              if (href.indexOf("tel:") === 0) send("phone_click", href);
+              else if (href.indexOf("wa.me") !== -1 || href.indexOf("whatsapp") !== -1) send("whatsapp_click", href);
+            }, true);
+
+            document.addEventListener("submit", function (e) {
+              var f = e.target;
+              if (f && f.id === "reqForm") send("request_submit", location.pathname);
+            }, true);
+          })();
+          """
+
+          if not os.path.exists("metrics.js"):
+              with open("metrics.js", "w", encoding="utf-8") as f:
+                  f.write(METRICS)
+              print("metrics.js создан")
+
+          targets = []
+          for pat in os.environ["FILES"].split():
+              targets += glob.glob(pat)
+          anchor = os.environ["ANCHOR"]
+          snippet = os.environ["SNIPPET"]
+          changed = []
+          for path in sorted(set(targets)):
+              with open(path, encoding="utf-8") as f:
+                  s = f.read()
+              if snippet in s or anchor not in s:
+                  continue
+              s = s.replace(anchor, snippet + "\n" + anchor, 1)
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(s)
+              changed.append(path)
+          print("Изменено файлов:", len(changed))
+          for c in changed:
+              print("  -", c)
+          PY
+
+      - name: Commit
+        run: |
+          git config user.name "bulk-patch"
+          git config user.email "bulk-patch@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Нечего коммитить — сниппет уже стоит"
+          else
+            git commit -m "bulk: metrics.js + подключение счётчика во все товарные страницы и policy"
+            git push
+          fi
