@@ -14,8 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: '20' }
-      - run: npm install @supabase/supabase-js sharp
+        with: { node-version: '22' }
+      - run: npm install sharp
 
       - name: Download and convert images
         env:
@@ -23,23 +23,26 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
           node << 'EOF'
-          const { createClient } = require('@supabase/supabase-js');
           const sharp = require('sharp');
           const fs = require('fs');
-          const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
           const SB = process.env.SUPABASE_URL;
+          const KEY = process.env.SUPABASE_KEY;
 
+          async function listRows() {
+            const res = await fetch(SB + '/rest/v1/equipment?select=inventory_number,photo_url&is_active=eq.true&order=inventory_number.asc', {
+              headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
+            });
+            if (!res.ok) throw new Error('REST HTTP ' + res.status + ' ' + await res.text());
+            return res.json();
+          }
           async function grab(url) {
             const clean = String(url).split('?')[0].replace('/storage/v1/object/sign/', '/storage/v1/object/public/');
             const res = await fetch(clean);
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return Buffer.from(await res.arrayBuffer());
           }
-
           async function main() {
-            const { data, error } = await sb.from('equipment')
-              .select('inventory_number,photo_url').eq('is_active', true);
-            if (error) { console.error(error); process.exit(1); }
+            const data = await listRows();
             fs.mkdirSync('img/equipment', { recursive: true });
             const manifest = { items: {} };
             let ok = 0, fail = 0;
@@ -61,8 +64,9 @@ jobs:
             } catch (e) { console.warn('banner skip', e.message); }
             fs.writeFileSync('img/manifest.json', JSON.stringify(manifest, null, 2));
             console.log('mirrored ok=' + ok + ' fail=' + fail);
+            if (ok === 0) { console.error('No images mirrored'); process.exit(1); }
           }
-          main();
+          main().catch(e => { console.error(e); process.exit(1); });
           EOF
 
       - name: Commit and push
