@@ -2,8 +2,8 @@ name: Generate Sitemap from Supabase
 
 on:
   schedule:
-    - cron: '0 2 * * *' # Запуск каждый день в 02:00 по UTC
-  workflow_dispatch: # Возможность запустить вручную из вкладки Actions
+    - cron: '0 2 * * *' # Запуск каждый день в 05:00 по МСК
+  workflow_dispatch: # Кнопка для ручного запуска
 
 jobs:
   generate-sitemap:
@@ -31,13 +31,15 @@ jobs:
 
           const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
           const baseUrl = 'https://procat.tech';
-          const highDemandKeywords = ['перфоратор', 'виброплита', 'бетономешалка', 'генератор', 'отбойный молоток'];
+          const highDemandKeywords = ['перфоратор', 'виброплита', 'бетономешалка', 'генератор', 'отбойный молоток', 'штроборез'];
 
           async function main() {
+            // ВАЖНО: Если ваша таблица называется не 'equipment', замените это слово ниже
             const { data, error } = await supabase
-              .from('equipment') // Замените на имя вашей таблицы
-              .select('id, name, category, photo_url, updated_at')
-              .eq('is_active', true);
+              .from('equipment') 
+              .select('id, name, category, photo_url, updated_at, is_active')
+              // Если у вас нет столбца is_active, удалите следующую строку:
+              .eq('is_active', true); 
 
             if (error) {
               console.error('Ошибка Supabase:', error);
@@ -46,10 +48,10 @@ jobs:
 
             let sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n`;
             
-            // Главная
+            // Главная страница
             sitemap += `  <url>\n    <loc>${baseUrl}/</loc>\n    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n`;
 
-            // Товары
+            // Страницы товаров
             data.forEach(item => {
               let priority = 0.7;
               const searchStr = ((item.name || '') + ' ' + (item.category || '')).toLowerCase();
@@ -57,7 +59,12 @@ jobs:
 
               const date = item.updated_at ? new Date(item.updated_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
               
-              sitemap += `  <url>\n    <loc>${baseUrl}/product.html?id=${item.id}</loc>\n    <lastmod>${date}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n`;
+              // ВАЖНО: Проверьте, как именно у вас формируются ссылки на товары. 
+              // Если у вас ЧПУ (например, /catalog/perforator-bosch.html), замените строку ниже.
+              const itemUrl = `${baseUrl}/product.html?id=${item.id}`;
+
+              sitemap += `  <url>\n    <loc>${itemUrl}</loc>\n    <lastmod>${date}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n`;
+              
               if (item.photo_url) {
                 sitemap += `    <image:image>\n      <image:loc>${item.photo_url}</image:loc>\n      <image:title>${item.name}</image:title>\n    </image:image>\n`;
               }
@@ -70,7 +77,7 @@ jobs:
             const robots = `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /crm/\n\nSitemap: ${baseUrl}/sitemap.xml`;
             fs.writeFileSync('robots.txt', robots);
             
-            console.log(`Сгенерировано для ${data.length} товаров.`);
+            console.log(`Успешно сгенерировано для ${data.length} товаров.`);
           }
           main();
           EOF
@@ -80,4 +87,4 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add sitemap.xml robots.txt
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: auto-update sitemap and robots" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: auto-update sitemap and robots from Supabase" && git push)
