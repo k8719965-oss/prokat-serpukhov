@@ -49,6 +49,18 @@ function prio(t) {
 const pub = u => String(u||'').split('?')[0].replace('/storage/v1/object/sign/','/storage/v1/object/public/');
 const PH = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect fill="%23061f32" width="600" height="400"/><text fill="%239bb8cd" font-family="Arial" font-size="20" x="50%" y="50%" text-anchor="middle" dy=".3em">Нет фото</text></svg>';
 
+const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#020a12"/><circle cx="32" cy="32" r="16" fill="none" stroke="#078ee8" stroke-width="5"/><g stroke="#078ee8" stroke-width="6" stroke-linecap="round"><path d="M32 7v7M32 50v7M7 32h7M50 32h7M14 14l5 5M45 45l5 5M50 14l-5 5M19 45l-5 5"/></g><circle cx="32" cy="32" r="6" fill="#078ee8"/></svg>';
+
+const METRIKA = `<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=113257365','ym');
+ym(113257365,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/113257365" style="position:absolute;left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->`;
+
+const HEAD_EXTRA = '<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n' + METRIKA;
+
 async function listRows() {
   const res = await fetch(SB + '/rest/v1/equipment?select=id,inventory_number,name,brand,model,notes,completeness,photo_url,tariff_1_day,tariff_3_day,tariff_7_day,deposit,updated_at&is_active=eq.true&order=name.asc', {
     headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
@@ -103,7 +115,7 @@ function pageHtml(t, slug, localImg, related) {
 <meta property="og:url" content="${abs}">
 ${img && !img.startsWith('data:') ? '<meta property="og:image" content="' + esc(BASE + img) + '">' : ''}
 <meta property="og:locale" content="ru_RU">
-<link rel="icon" href="data:,">
+${HEAD_EXTRA}
 <script type="application/ld+json">${ld}</script>
 <script type="application/ld+json">${crumbs}</script>
 <style>
@@ -120,6 +132,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(2,10,18,.98);backdrop-fi
 .header-inner{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;color:var(--text)}
 .logo-icon{width:32px;height:32px;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nav{display:flex;gap:14px;flex-wrap:wrap}.nav a{color:var(--muted);font-size:13px;font-weight:600;transition:.2s;white-space:nowrap}.nav a:hover{color:var(--accent)}
 .header-phone{background:rgba(7,142,232,.15);border:1px solid var(--accent);padding:8px 14px;border-radius:8px;font-weight:700;font-size:14px;white-space:nowrap;transition:.2s}
 .header-phone:hover{background:var(--accent);color:#fff}
 .crumbs{color:var(--muted);font-size:13px;margin:22px 0 18px}
@@ -153,6 +166,30 @@ h1{font-size:28px;font-weight:900;line-height:1.2;margin-bottom:10px}
 .point:hover{border-color:var(--accent);transform:translateY(-2px)}
 .point b{display:block;color:var(--accent);margin-bottom:6px;font-size:14px}
 .point span{color:var(--muted)}
+.book{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin:0 0 34px}
+.book h2{font-size:20px;margin-bottom:6px}
+.book .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.ptabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ptab{background:rgba(7,142,232,.1);border:1px solid rgba(8,127,208,.4);color:var(--accent);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.ptab:hover{border-color:var(--accent)}
+.ptab.active{background:var(--accent);color:#fff}
+.fgroup{margin-bottom:12px}
+.fgroup label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.fgroup input,.fgroup textarea,.fgroup select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);font-size:13px}
+.fgroup input:focus,.fgroup textarea:focus,.fgroup select:focus{outline:none;border-color:var(--accent)}
+.fgroup select{cursor:pointer}
+.fgroup select option{background:#061c2c;color:var(--text)}
+.fgroup input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1) brightness(1.5);cursor:pointer}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phone-wrap{position:relative;display:flex;align-items:center}
+.phone-prefix{position:absolute;left:12px;color:var(--text);font-size:13px;font-weight:600;pointer-events:none}
+.phone-wrap input{padding-left:38px !important}
+.agree{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:12px;color:var(--muted);line-height:1.4;margin:14px 0}
+.agree input{margin-top:3px;width:16px;height:16px;flex-shrink:0;cursor:pointer;accent-color:var(--accent)}
+.agree a{color:var(--accent);text-decoration:underline}
+.book-ok{text-align:center;padding:16px}
+.book-ok h3{color:var(--ok);margin-bottom:8px}
+.book-ok p{color:var(--muted);font-size:13px;margin-bottom:6px}
 .related{margin:0 0 40px}
 .related h2{font-size:18px;margin-bottom:14px}
 .rel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -161,15 +198,17 @@ h1{font-size:28px;font-weight:900;line-height:1.2;margin-bottom:10px}
 .rel-name{font-weight:700;line-height:1.3}
 .rel-price{color:var(--accent);font-weight:700}
 footer{border-top:1px solid rgba(8,127,208,.2);padding:22px 0;text-align:center;color:var(--muted);font-size:12px}
+footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
 .reveal.on{opacity:1;transform:none}
-@media(max-width:768px){.grid{grid-template-columns:1fr}h1{font-size:22px}.points{grid-template-columns:1fr}.rel-grid{grid-template-columns:1fr 1fr}.btn{width:100%}}
+@media(max-width:768px){.grid{grid-template-columns:1fr}h1{font-size:22px}.points{grid-template-columns:1fr}.rel-grid{grid-template-columns:1fr 1fr}.frow{grid-template-columns:1fr}.btn{width:100%}.nav{justify-content:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <header><div class="container header-inner">
 <a class="logo" href="/"><span class="logo-icon">⚙</span><span>ПРОКАТ<br><small style="color:var(--accent);font-size:12px">ИНСТРУМЕНТА</small></span></a>
+<nav class="nav"><a href="/#catalog">Каталог</a><a href="/#conditions">Условия</a><a href="/#how">Как арендовать</a><a href="/#contacts">Контакты</a></nav>
 <a class="header-phone" href="tel:+79253603680">☎ 8 925 360-36-80</a>
 </div></header>
 <div class="container">
@@ -189,18 +228,44 @@ ${t.notes ? '<div class="desc">' + esc(t.notes) + '</div>' : '<div class="desc">
 </div>
 <div class="dep">Залог: ${t.deposit||0} ₽ · паспорт обязателен</div>
 <div class="cta">
-<a class="btn btn-primary" href="/?book=${encodeURIComponent(t.inventory_number||'')}#catalog">Оставить заявку</a>
+<a class="btn btn-primary" href="#book">Оставить заявку</a>
 <a class="btn btn-secondary" href="tel:+79253603680">☎ Позвонить</a>
 </div>
 </div>
 </div>
+
+<section id="book" class="book reveal">
+<h2>Забронировать этот инструмент</h2>
+<p class="sub">${esc(t.name)} · залог ${t.deposit||0} ₽ · подтвердим наличие по телефону</p>
+<div class="ptabs" id="ptabs"></div>
+<form id="bookForm">
+<input type="hidden" id="fId" value="${esc(t.id)}">
+<input type="hidden" id="fName" value="${esc(t.name)}">
+<div class="fgroup"><label>Пункт выдачи</label><select id="fWh" required></select></div>
+<div class="frow">
+<div class="fgroup"><label>Дата начала</label><input type="date" id="fStart" required></div>
+<div class="fgroup"><label>Дата возврата</label><input type="date" id="fEnd" required></div>
+</div>
+<div class="fgroup"><label>Ваше имя</label><input type="text" id="fCustomer" placeholder="Иван Иванов" required></div>
+<div class="fgroup"><label>Телефон</label><div class="phone-wrap"><span class="phone-prefix">+7</span><input type="tel" id="fPhone" placeholder="(999) 000-00-00" maxlength="15" required></div></div>
+<div class="fgroup"><label>Комментарий</label><textarea id="fComment" rows="2" placeholder="Дополнительные пожелания..."></textarea></div>
+<label class="agree"><input type="checkbox" id="fAgree" required><span>Я даю согласие на <a href="/policy.html" target="_blank">обработку персональных данных</a> в соответствии с Политикой конфиденциальности</span></label>
+<button type="submit" class="btn btn-primary" id="fSubmit" style="width:100%">Отправить заявку</button>
+</form>
+<div class="book-ok" id="bookOk" hidden>
+<h3>✓ Заявка отправлена!</h3>
+<p id="okPoint" style="color:var(--accent);font-weight:600"></p>
+<p>Мы свяжемся с вами для подтверждения наличия.</p>
+</div>
+</section>
+
 <div class="points">
 <div class="point reveal"><b>СЕРПУХОВ</b><span>ул. Карла Маркса, д. 131 · ежедневно 8:00–20:00</span></div>
 <div class="point reveal"><b>ЛЮБУЧАНЫ</b><span>г.о. Чехов, п. Любучаны · ежедневно 8:00–20:00</span></div>
 </div>
 ${relHtml}
 </div>
-<footer><div class="container">Прокат инструмента · Серпухов и Чехов (Любучаны) · <a href="/policy.html">Политика конфиденциальности</a></div></footer>
+<footer><div class="container">Прокат инструмента · Серпухов и Чехов (Любучаны) · <a href="/policy.html">Политика конфиденциальности</a> · <a href="tel:+79253603680">8 925 360-36-80</a></div></footer>
 <script>
 document.querySelectorAll('img[data-f1]').forEach(function(img){
   img.addEventListener('error', function h(){
@@ -215,6 +280,177 @@ document.querySelectorAll('img[data-f1]').forEach(function(img){
   if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('on');}); return; }
   var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('on'); io.unobserve(en.target); } }); },{threshold:.12});
   els.forEach(function(e){ io.observe(e); });
+})();
+(function(){
+  var SB='${SB}', KEY='${KEY}';
+  var whs=[], byId={};
+  var sel=document.getElementById('fWh'), tabs=document.getElementById('ptabs');
+  function nameByKey(k){ for(var i=0;i<whs.length;i++) if(whs[i].key===k) return whs[i].name; if(String(k).indexOf('name:')===0) return String(k).slice(5); return 'Серпухов'; }
+  function renderTabs(){
+    tabs.innerHTML = whs.map(function(w){
+      return '<button type="button" class="ptab'+(sel.value===w.key?' active':'')+'" data-key="'+w.key+'">📍 '+w.name+'</button>';
+    }).join('');
+  }
+  function fill(){
+    sel.innerHTML = whs.map(function(w){ return '<option value="'+w.key+'">'+w.name+'</option>'; }).join('');
+    renderTabs();
+  }
+  tabs.addEventListener('click', function(e){
+    var b=e.target.closest('.ptab'); if(!b) return;
+    sel.value=b.getAttribute('data-key'); renderTabs();
+  });
+  sel.addEventListener('change', renderTabs);
+  fetch(SB+'/rest/v1/warehouses?select=id,name&is_active=eq.true&order=created_at.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+    .then(function(r){return r.ok?r.json():[];})
+    .then(function(d){
+      whs=(d&&d.length)?d:[{id:null,name:'Серпухов'},{id:null,name:'Любучаны'}];
+      whs.forEach(function(w){ w.key=w.id||('name:'+w.name); if(w.id) byId[w.id]=w; });
+      fill();
+    })
+    .catch(function(){ whs=[{id:null,name:'Серпухов'},{id:null,name:'Любучаны'}]; whs.forEach(function(w){w.key='name:'+w.name;}); fill(); });
+  var today=new Date().toISOString().split('T')[0];
+  var fs=document.getElementById('fStart'), fe=document.getElementById('fEnd');
+  fs.min=today; fe.min=today;
+  fs.addEventListener('change',function(){ fe.min=this.value; if(fe.value && fe.value<this.value) fe.value=this.value; });
+  var ph=document.getElementById('fPhone');
+  ph.addEventListener('input',function(e){
+    var d=e.target.value.replace(/\\D/g,'');
+    if(d.startsWith('7')||d.startsWith('8')) d=d.substring(1);
+    d=d.substring(0,10);
+    var f='';
+    if(d.length>0) f='('+d.substring(0,3);
+    if(d.length>=3) f+=') '+d.substring(3,6);
+    if(d.length>=6) f+='-'+d.substring(6,8);
+    if(d.length>=8) f+='-'+d.substring(8,10);
+    e.target.value=f;
+  });
+  document.getElementById('bookForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!document.getElementById('fAgree').checked){ alert('Необходимо согласие на обработку персональных данных.'); return; }
+    var btn=document.getElementById('fSubmit'); var orig=btn.textContent;
+    btn.textContent='Отправка...'; btn.disabled=true;
+    var digits=ph.value.replace(/\\D/g,'');
+    var whKey=sel.value;
+    var comment=document.getElementById('fComment').value.trim();
+    var payload={ equipment_id:document.getElementById('fId').value, equipment_name:document.getElementById('fName').value,
+      rental_start:fs.value, rental_end:fe.value, customer_name:document.getElementById('fCustomer').value.trim(),
+      phone:'+7'+digits, comment:comment, status:'new' };
+    if(byId[whKey]) payload.warehouse_id=whKey;
+    else payload.comment=(comment?comment+'\\n':'')+'Пункт выдачи: '+nameByKey(whKey);
+    fetch(SB+'/rest/v1/site_requests',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status);
+        document.getElementById('okPoint').textContent='Точка выдачи: '+nameByKey(whKey);
+        document.getElementById('bookForm').hidden=true;
+        document.getElementById('bookOk').hidden=false;
+      })
+      .catch(function(){ alert('Не удалось отправить. Позвоните: 8 925 360-36-80'); })
+      .finally(function(){ btn.textContent=orig; btn.disabled=false; });
+  });
+})();
+</script>
+</body>
+</html>`;
+}
+
+function notFoundHtml() {
+  return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Страница не найдена — Прокат инструмента Серпухов и Чехов | 8 925 360-36-80</title>
+<meta name="robots" content="noindex, follow">
+${HEAD_EXTRA}
+<style>
+:root{--bg:#020a12;--card:#061c2c;--text:#f5f9ff;--muted:#9bb8cd;--line:#07578d;--accent:#078ee8;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-color:#07578d #041522;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#041522}::-webkit-scrollbar-thumb{background:#07578d;border-radius:6px;border:2px solid #041522}::-webkit-scrollbar-thumb:hover{background:#078ee8}
+body{background:radial-gradient(circle at 50% 0,#0a3657 0,#041522 35%,#020a12 75%);color:var(--text);font:15px/1.5 Arial,sans-serif;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+.container{max-width:1000px;margin:0 auto;padding:0 15px}
+header{position:sticky;top:0;z-index:50;background:rgba(2,10,18,.98);backdrop-filter:blur(10px);border-bottom:1px solid rgba(8,127,208,.3);padding:12px 0}
+.header-inner{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;color:var(--text)}
+.logo-icon{width:32px;height:32px;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nav{display:flex;gap:14px;flex-wrap:wrap}.nav a{color:var(--muted);font-size:13px;font-weight:600}.nav a:hover{color:var(--accent)}
+.header-phone{background:rgba(7,142,232,.15);border:1px solid var(--accent);padding:8px 14px;border-radius:8px;font-weight:700;font-size:14px;white-space:nowrap}
+.wrap{padding:46px 0 30px;text-align:center}
+.code{font-size:88px;font-weight:900;line-height:1;background:linear-gradient(90deg,#fff,#9bb8cd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+h1{font-size:24px;font-weight:800;margin:10px 0 8px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+.search{max-width:520px;margin:0 auto 26px}
+.search input{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:13px 16px;color:var(--text);font-size:14px}
+.search input:focus{outline:none;border-color:var(--accent)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left;margin-bottom:26px}
+.card{background:linear-gradient(145deg,#061f32,#020e17);border:1px solid var(--line);border-radius:var(--r);padding:14px;transition:.2s;color:var(--text);display:flex;flex-direction:column;gap:6px}
+.card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.card b{font-size:14px;line-height:1.3}
+.card span{color:var(--accent);font-weight:700;font-size:13px}
+.card em{color:var(--muted);font-style:normal;font-size:12px}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:10px;font-weight:700;font-size:14px;transition:.2s}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#0065c9);color:#fff}
+.btn-secondary{background:rgba(7,142,232,.1);border:1px solid var(--accent);color:var(--accent)}
+.hint{color:var(--muted);font-size:12px;margin-bottom:8px}
+footer{border-top:1px solid rgba(8,127,208,.2);padding:22px 0;text-align:center;color:var(--muted);font-size:12px}
+footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
+@media(max-width:768px){.res{grid-template-columns:1fr}.code{font-size:64px}.nav{justify-content:center}.btn{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="container header-inner">
+<a class="logo" href="/"><span class="logo-icon">⚙</span><span>ПРОКАТ<br><small style="color:var(--accent);font-size:12px">ИНСТРУМЕНТА</small></span></a>
+<nav class="nav"><a href="/#catalog">Каталог</a><a href="/#conditions">Условия</a><a href="/#contacts">Контакты</a></nav>
+<a class="header-phone" href="tel:+79253603680">☎ 8 925 360-36-80</a>
+</div></header>
+<div class="container wrap">
+<div class="code">404</div>
+<h1>Такой страницы нет — но инструмент есть</h1>
+<p class="sub">Возможно, адрес изменился. Найдите нужную позицию поиском или вернитесь в каталог.</p>
+<div class="search"><input id="q" type="search" placeholder="Например: перфоратор, нивелир, виброплита…" autocomplete="off"></div>
+<p class="hint" id="hint">Популярные позиции:</p>
+<div class="res" id="res"></div>
+<div class="cta">
+<a class="btn btn-primary" href="/#catalog">Открыть каталог</a>
+<a class="btn btn-secondary" href="tel:+79253603680">☎ 8 925 360-36-80</a>
+</div>
+</div>
+<footer><div class="container">Прокат инструмента · Серпухов, ул. Карла Маркса, 131 · Чехов, п. Любучаны · <a href="/policy.html">Политика конфиденциальности</a></div></footer>
+<script>
+(function(){
+  var SB='${SB}', KEY='${KEY}';
+  var TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+  function toSlug(s){return String(s||'').toLowerCase().replace(/[а-яё]/g,function(c){return TR[c]||c;}).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').substring(0,70);}
+  function norm(s){return String(s||'').toLowerCase().replace(/\\s+/g,'');}
+  var LEGACY=${JSON.stringify(LEGACY)};
+  function slugFor(t){var hay=norm((t.name||'')+' '+(t.brand||'')+' '+(t.model||''));for(var i=0;i<LEGACY.length;i++){if(hay.indexOf(norm(LEGACY[i][0]))!==-1)return LEGACY[i][1];}return toSlug((t.name||'')+' '+(t.model||''))+'-'+String(t.inventory_number||'').toLowerCase();}
+  var rows=[], res=document.getElementById('res'), q=document.getElementById('q'), hint=document.getElementById('hint');
+  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function render(list){
+    if(!list.length){ res.innerHTML='<div class="hint" style="grid-column:1/-1;text-align:center">Ничего не нашлось. Позвоните: <a href="tel:+79253603680">8 925 360-36-80</a></div>'; return; }
+    res.innerHTML=list.slice(0,9).map(function(t){
+      return '<a class="card" href="/products/'+slugFor(t)+'.html"><b>'+esc(t.name)+'</b><em>'+esc([t.brand,t.model].filter(Boolean).join(' · '))+'</em><span>от '+(t.tariff_1_day||0)+' ₽/сут</span></a>';
+    }).join('');
+  }
+  fetch(SB+'/rest/v1/equipment?select=id,inventory_number,name,brand,model,tariff_1_day&is_active=eq.true&order=name.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+    .then(function(r){return r.ok?r.json():[];})
+    .then(function(data){
+      rows=data||[];
+      var p=location.pathname.replace(/^\\/+|\\/+$/g,'').replace(/\\.html$/,'');
+      var target=null;
+      rows.forEach(function(t){ var s=slugFor(t); if(p==='products/'+s) target='/products/'+s+'.html'; });
+      if(!target){ rows.forEach(function(t){ var b=toSlug((t.name||'')+' '+(t.model||'')); if(p==='products/'+b) target='/products/'+slugFor(t)+'.html'; }); }
+      if(target && target!==location.pathname){ location.replace(target); return; }
+      render(rows);
+    })
+    .catch(function(){ render([]); });
+  q.addEventListener('input',function(){
+    var v=norm(q.value);
+    hint.textContent = v ? 'Результаты поиска:' : 'Популярные позиции:';
+    if(!v){ render(rows); return; }
+    render(rows.filter(function(t){ return norm((t.name||'')+' '+(t.brand||'')+' '+(t.model||'')).indexOf(v)!==-1; }));
+  });
 })();
 </script>
 </body>
@@ -278,6 +514,16 @@ async function main() {
   xml += '  <url>\n    <loc>' + BASE + '/policy.html</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.3</priority>\n  </url>\n</urlset>';
   fs.writeFileSync('sitemap.xml', xml);
   fs.writeFileSync('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + BASE + '/sitemap.xml\n');
-  console.log('mirrored ok=' + ok + ' fail=' + fail + ' pages=' + pages);
+  fs.writeFileSync('favicon.svg', FAVICON_SVG);
+  fs.writeFileSync('404.html', notFoundHtml());
+  if (fs.existsSync('index.html')) {
+    const src = fs.readFileSync('index.html', 'utf8');
+    const marker = '<link rel="icon" href="data:,">';
+    if (src.includes(marker)) {
+      fs.writeFileSync('index.html', src.replace(marker, '<link rel="icon" type="image/svg+xml" href="/favicon.svg">'));
+      console.log('index.html favicon patched');
+    }
+  }
+  console.log('mirrored ok=' + ok + ' fail=' + fail + ' pages=' + pages + ' extras=404,favicon,booking-forms');
 }
 main().catch(e => { console.error(e); process.exit(1); });
