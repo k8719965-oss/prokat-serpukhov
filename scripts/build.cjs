@@ -48,7 +48,7 @@ function prio(t) {
   return '0.7';
 }
 const pub = u => String(u||'').split('?')[0].replace('/storage/v1/object/sign/','/storage/v1/object/public/');
-const PH = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect fill="%23061f32" width="600" height="400"/><text fill="%239bb8cd" font-family="Arial" font-size="20" x="50%" y="50%" text-anchor="middle" dy=".3em">Нет фото</text></svg>';
+const PH = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'><rect fill='%23061f32' width='600' height='400'/><text fill='%239bb8cd' font-family='Arial' font-size='20' x='50%' y='50%' text-anchor='middle' dy='.3em'>Нет фото</text></svg>";
 
 const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#020a12"/><circle cx="32" cy="32" r="16" fill="none" stroke="#078ee8" stroke-width="5"/><g stroke="#078ee8" stroke-width="6" stroke-linecap="round"><path d="M32 7v7M32 50v7M7 32h7M50 32h7M14 14l5 5M45 45l5 5M50 14l-5 5M19 45l-5 5"/></g><circle cx="32" cy="32" r="6" fill="#078ee8"/></svg>';
 
@@ -139,9 +139,10 @@ header{position:sticky;top:0;z-index:50;background:rgba(2,10,18,.98);backdrop-fi
 .crumbs{color:var(--muted);font-size:13px;margin:22px 0 18px}
 .crumbs a{color:var(--muted)}.crumbs a:hover{color:var(--accent)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;padding-bottom:34px}
-.imgbox{background:linear-gradient(145deg,#061f32,#020e17);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;overflow:hidden}
+.imgbox{background:linear-gradient(145deg,#061f32,#020e17);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;overflow:hidden;font-size:0}
 .imgbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;transition:transform .5s}
 .imgbox:hover img{transform:scale(1.04)}
+.imgbox span{font-size:15px}
 h1{font-size:28px;font-weight:900;line-height:1.2;margin-bottom:10px}
 .brand{color:var(--muted);font-size:13px;margin-bottom:14px}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
