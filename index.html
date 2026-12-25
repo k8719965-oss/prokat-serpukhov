@@ -8,7 +8,7 @@
 <meta name="keywords" content="прокат инструмента Серпухов, аренда инструмента Серпухов, прокат инструмента Чехов, прокат инструмента Любучаны, аренда инструмента Чехов, прокат перфоратора, аренда нивелира, прокат бензобура, виброплита аренда Серпухов, инструмент в аренда Московская область">
 <meta name="robots" content="index, follow">
 <meta name="yandex-verification" content="3c0bb9061fb90050" />
-<meta name="yandex-verification" content="ea33db59c8df6c2b" /> 
+<meta name="yandex-verification" content="ea33db59c8df6c2b" />
 <meta property="og:title" content="Прокат инструмента — Серпухов и Чехов (Любучаны) — от 500 ₽/сутки">
 <meta property="og:description" content="Аренда строительного и измерительного инструмента. Две точки выдачи: Серпухов и Чехов (п. Любучаны). Выгодные тарифы, выдача в день обращения. ☎ 8 925 360-36-80">
 <meta property="og:type" content="website">
@@ -319,6 +319,37 @@ footer a:hover{color:var(--accent)}
     var SB_KEY = 'sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
     var PLACEHOLDER = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect fill="%23061f32" width="300" height="180"/><text fill="%239bb8cd" font-family="Arial" font-size="14" x="50%" y="50%" text-anchor="middle" dy=".3em">Нет фото</text></svg>';
 
+    // === ФОТО: нормализация ссылок + лёгкие превью + безопасный откат ===
+    // 1) истёкшие signed-ссылки (/object/sign/...?token=) превращаем в вечные public
+    function normalizePhoto(u) {
+        if (!u) return '';
+        u = String(u).trim().split('?')[0];
+        return u.replace('/storage/v1/object/sign/', '/storage/v1/object/public/');
+    }
+    // 2) вместо тяжёлого оригинала просим у Supabase уменьшенный webp
+    function thumbUrl(u) {
+        var p = normalizePhoto(u);
+        if (!p || p.indexOf('/storage/v1/object/public/') === -1) return p;
+        return p.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') +
+               '?width=480&height=320&resize=contain&quality=75&format=webp';
+    }
+    function escAttr(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+    // 3) цепочка отката: превью -> оригинал -> заглушка (без бесконечных циклов)
+    function wireImg(img) {
+        img.addEventListener('error', function handler() {
+            var orig = img.getAttribute('data-orig');
+            if (orig && img.getAttribute('data-tried') !== '1') {
+                img.setAttribute('data-tried', '1');
+                img.src = orig;
+            } else {
+                img.removeEventListener('error', handler);
+                img.src = PLACEHOLDER;
+            }
+        });
+    }
+
     // === SEO: ссылки на страницы товаров (ключ модели -> путь страницы) ===
     var PRODUCT_MAP = [
         ['PC6036F', 'products/vibroplita-champion-pc6036f.html'],
@@ -420,11 +451,14 @@ footer a:hover{color:var(--accent)}
     function injectProductLd(list) {
         var ld = { "@context": "https://schema.org", "@type": "ItemList",
             "itemListElement": list.map(function(t, i) {
+                var href = productHref(t);
                 return { "@type": "ListItem", "position": i + 1, "item": {
                     "@type": "Product", "name": t.name,
                     "description": [t.brand, t.model].filter(Boolean).join(' ') || t.name,
+                    "image": normalizePhoto(t.photo_url) || undefined,
                     "offers": { "@type": "Offer", "price": t.tariff_1_day || 0, "priceCurrency": "RUB",
-                        "availability": "https://schema.org/InStock", "url": "https://procat.tech/#catalog" } } };
+                        "availability": "https://schema.org/InStock",
+                        "url": href ? 'https://procat.tech/' + href : 'https://procat.tech/#catalog' } } };
             }) };
         var el = document.getElementById('ldProducts');
         if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ldProducts'; document.head.appendChild(el); }
@@ -437,19 +471,18 @@ footer a:hover{color:var(--accent)}
         if (!allTools.length) { grid.innerHTML = '<div class="empty-state">Каталог пуст. Позвоните нам: 8 925 360-36-80</div>'; return; }
         if (!list.length) { grid.innerHTML = '<div class="empty-state">В точке «' + pointNameByKey(activePoint) + '» пока нет позиций. Выберите другую точку или позвоните: 8 925 360-36-80</div>'; return; }
         var html = list.map(function(tool) {
-            var imgUrl = tool.photo_url || PLACEHOLDER;
+            var photoOrig = normalizePhoto(tool.photo_url);
+            var imgUrl = photoOrig ? thumbUrl(photoOrig) : PLACEHOLDER;
             var brandModel = [tool.brand, tool.model].filter(Boolean).join(' · ');
             var safeName = String(tool.name || '').replace(/'/g, "\\'");
             var pointKey = toolPointKey(tool);
             var pointName = pointNameByKey(pointKey);
             var href = productHref(tool);
             var nameHtml = href ? '<a href="' + href + '">' + tool.name + '</a>' : tool.name;
-            return '<div class="tool-card"><img src="' + imgUrl + '" alt="' + tool.name + '" class="tool-image" loading="lazy" decoding="async"><div class="tool-name">' + nameHtml + '</div>' + (brandModel ? '<div class="tool-brand">' + brandModel + '</div>' : '') + '<div class="tool-point">📍 ' + pointName + '</div><div class="tool-prices"><div class="price-row main"><span>1 сутки</span><span>' + (tool.tariff_1_day || 0) + ' ₽</span></div><div class="price-row"><span>3 суток</span><span>' + (tool.tariff_3_day || 0) + ' ₽/сут</span></div><div class="price-row"><span>7 суток</span><span>' + (tool.tariff_7_day || 0) + ' ₽/сут</span></div></div><div class="deposit">Залог: ' + (tool.deposit || 0) + ' ₽</div><button class="btn-card" onclick="openModal(\'' + tool.id + '\',\'' + safeName + '\',\'' + pointKey + '\')">Забронировать</button></div>';
+            return '<div class="tool-card"><img src="' + escAttr(imgUrl) + '" data-orig="' + escAttr(photoOrig) + '" alt="' + escAttr(tool.name) + '" class="tool-image" loading="lazy" decoding="async"><div class="tool-name">' + nameHtml + '</div>' + (brandModel ? '<div class="tool-brand">' + brandModel + '</div>' : '') + '<div class="tool-point">📍 ' + pointName + '</div><div class="tool-prices"><div class="price-row main"><span>1 сутки</span><span>' + (tool.tariff_1_day || 0) + ' ₽</span></div><div class="price-row"><span>3 суток</span><span>' + (tool.tariff_3_day || 0) + ' ₽/сут</span></div><div class="price-row"><span>7 суток</span><span>' + (tool.tariff_7_day || 0) + ' ₽/сут</span></div></div><div class="deposit">Залог: ' + (tool.deposit || 0) + ' ₽</div><button class="btn-card" onclick="openModal(\'' + tool.id + '\',\'' + safeName + '\',\'' + pointKey + '\')">Забронировать</button></div>';
         }).join('');
         grid.innerHTML = html;
-        grid.querySelectorAll('img.tool-image').forEach(function(img) {
-            img.addEventListener('error', function() { img.src = PLACEHOLDER; }, { once: true });
-        });
+        grid.querySelectorAll('img.tool-image').forEach(wireImg);
         injectProductLd(list);
     }
 
