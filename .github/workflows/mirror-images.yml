@@ -1,0 +1,70 @@
+name: Mirror images to GitHub Pages
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm install @supabase/supabase-js sharp
+
+      - name: Download and convert images
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          node << 'EOF'
+          const { createClient } = require('@supabase/supabase-js');
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+          const SB = process.env.SUPABASE_URL;
+
+          async function grab(url) {
+            const clean = String(url).split('?')[0].replace('/storage/v1/object/sign/', '/storage/v1/object/public/');
+            const res = await fetch(clean);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return Buffer.from(await res.arrayBuffer());
+          }
+
+          async function main() {
+            const { data, error } = await sb.from('equipment')
+              .select('inventory_number,photo_url').eq('is_active', true);
+            if (error) { console.error(error); process.exit(1); }
+            fs.mkdirSync('img/equipment', { recursive: true });
+            const manifest = { items: {} };
+            let ok = 0, fail = 0;
+            for (const row of data) {
+              if (!row.inventory_number || !row.photo_url) continue;
+              try {
+                const buf = await grab(row.photo_url);
+                const out = 'img/equipment/' + row.inventory_number + '.webp';
+                await sharp(buf).resize({ width: 640, height: 480, fit: 'inside', withoutEnlargement: true })
+                  .webp({ quality: 80 }).toFile(out);
+                manifest.items[row.inventory_number] = '/' + out;
+                ok++;
+              } catch (e) { fail++; console.warn('skip', row.inventory_number, e.message); }
+            }
+            try {
+              const b = await grab(SB + '/storage/v1/object/public/images/banner.png');
+              await sharp(b).resize({ width: 1200, withoutEnlargement: true }).webp({ quality: 82 }).toFile('img/banner.webp');
+              manifest.banner = '/img/banner.webp';
+            } catch (e) { console.warn('banner skip', e.message); }
+            fs.writeFileSync('img/manifest.json', JSON.stringify(manifest, null, 2));
+            console.log('mirrored ok=' + ok + ' fail=' + fail);
+          }
+          main();
+          EOF
+
+      - name: Commit and push
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          git add img/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: mirror equipment images to Pages CDN" && git push)
