@@ -90,10 +90,11 @@ header{position:sticky;top:0;z-index:100;background:rgba(2,10,18,0.98);backdrop-
 .section{padding:40px 0}
 .section-title{font-size:24px;font-weight:800;margin-bottom:12px}
 .section-subtitle{color:var(--muted);margin-bottom:30px;font-size:13px}
-.point-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.point-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
 .point-tab{background:rgba(7,142,232,0.1);border:1px solid rgba(8,127,208,0.4);color:var(--accent);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:0.2s}
 .point-tab:hover{border-color:var(--accent)}
 .point-tab.active{background:var(--accent);color:#fff}
+.point-hint{color:var(--muted);font-size:12px;margin-left:6px}
 .catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:15px}
 .tool-card{background:linear-gradient(145deg,#061f32,#020e17);border:1px solid var(--line);border-radius:var(--r);padding:15px;transition:0.2s}
 .tool-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 20px 50px rgba(0,0,0,0.5)}
@@ -335,6 +336,7 @@ footer a:hover{color:var(--accent)}
     'use strict';
     var SB_URL = 'https://jrecuhhlclxnlqqeoibe.supabase.co';
     var SB_KEY = 'sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
+    var WH_CACHE = 'procat_warehouses_v1';
     var PLACEHOLDER = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect fill="%23061f32" width="300" height="180"/><text fill="%239bb8cd" font-family="Arial" font-size="14" x="50%" y="50%" text-anchor="middle" dy=".3em">Нет фото</text></svg>';
     var manifest = null;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -369,7 +371,6 @@ footer a:hover{color:var(--accent)}
         if (img.complete && img.naturalWidth > 0) settle();
     }
 
-    // Слаги идентичны scripts/build.cjs: legacy-URL, иначе транслит + инвентарный суффикс.
     var LEGACY = [
         ['PC6036F','vibroplita-champion-pc6036f'],
         ['HR5210','perforator-makita-hr5210c'],
@@ -420,38 +421,69 @@ footer a:hover{color:var(--accent)}
             .finally(function() { clearTimeout(t); });
     }
 
-    var warehouses = [], warehouseById = {}, allTools = [], activePoint = 'all';
+    var warehouses = [], warehouseById = {}, warehousesResolved = false, allTools = [], activePoint = 'all';
 
-    async function loadWarehouses() {
+    function readWhCache() {
         try {
-            var r = await api('/rest/v1/warehouses?select=id,name,address,phone,is_active&is_active=eq.true&order=created_at.asc');
-            if (r.ok) { var d = await r.json(); if (d && d.length) warehouses = d; }
-        } catch (e) { }
-        if (!warehouses.length) warehouses = [{ id: null, name: 'Серпухов' }, { id: null, name: 'Любучаны' }];
-        warehouses.forEach(function(w) { w.key = w.id || w.name; if (w.id) warehouseById[w.id] = w; });
+            var raw = localStorage.getItem(WH_CACHE);
+            if (!raw) return null;
+            var o = JSON.parse(raw);
+            if (o && Array.isArray(o.list) && o.list.length) return o.list;
+        } catch (e) {}
+        return null;
+    }
+    function writeWhCache(list) {
+        try { localStorage.setItem(WH_CACHE, JSON.stringify({ t: Date.now(), list: list })); } catch (e) {}
+    }
+    function applyWarehouses(list, resolved) {
+        warehouses = list;
+        warehousesResolved = resolved;
+        warehouseById = {};
+        warehouses.forEach(function(w) { w.key = w.id || ('name:' + w.name); if (w.id) warehouseById[w.id] = w; });
         renderPointTabs();
         fillWarehouseSelect();
     }
+    async function loadWarehouses() {
+        var cached = readWhCache();
+        var fresh = null;
+        try {
+            var r = await api('/rest/v1/warehouses?select=id,name,address,phone,is_active&is_active=eq.true&order=created_at.asc');
+            if (r.ok) { var d = await r.json(); if (d && d.length) fresh = d; }
+        } catch (e) {}
+        if (fresh) { applyWarehouses(fresh, true); writeWhCache(fresh); return; }
+        if (cached) { applyWarehouses(cached, true); return; }
+        applyWarehouses([{ id: null, name: 'Серпухов' }, { id: null, name: 'Любучаны' }], false);
+    }
     function pointNameByKey(key) {
         for (var i = 0; i < warehouses.length; i++) if (warehouses[i].key === key) return warehouses[i].name;
+        if (String(key).indexOf('name:') === 0) return String(key).slice(5);
         return 'Серпухов';
     }
     function toolPointKey(t) {
+        if (!warehousesResolved) return 'all';
         if (t.warehouse_id && warehouseById[t.warehouse_id]) return t.warehouse_id;
         return warehouses.length ? warehouses[0].key : 'all';
     }
     function renderPointTabs() {
         var box = document.getElementById('pointTabs');
+        if (!warehousesResolved) {
+            box.innerHTML = '<button class="point-tab active" onclick="setPoint(\'all\')">Все точки</button>' +
+                '<span class="point-hint">Выдача: Серпухов · Чехов (Любучаны)</span>';
+            return;
+        }
         var html = '<button class="point-tab' + (activePoint === 'all' ? ' active' : '') + '" onclick="setPoint(\'all\')">Все точки</button>';
         html += warehouses.map(function(w) {
             return '<button class="point-tab' + (activePoint === w.key ? ' active' : '') + '" onclick="setPoint(\'' + w.key + '\')">📍 ' + w.name + '</button>';
         }).join('');
         box.innerHTML = html;
     }
-    window.setPoint = function(key) { activePoint = key; renderPointTabs(); renderCatalog(); };
+    window.setPoint = function(key) {
+        if (!warehousesResolved && key !== 'all') return;
+        activePoint = key; renderPointTabs(); renderCatalog();
+    };
     function fillWarehouseSelect() {
         var sel = document.getElementById('warehouseSelect');
-        sel.innerHTML = warehouses.map(function(w) { return '<option value="' + w.key + '">' + w.name + '</option>'; }).join('');
+        sel.innerHTML = warehouses.map(function(w) { return '<option value="' + escAttr(w.key) + '">' + w.name + '</option>'; }).join('');
     }
 
     async function loadCatalog() {
@@ -514,7 +546,7 @@ footer a:hover{color:var(--accent)}
             var brandModel = [tool.brand, tool.model].filter(Boolean).join(' · ');
             var safeName = String(tool.name || '').replace(/'/g, "\\'");
             var pointKey = toolPointKey(tool);
-            var pointName = pointNameByKey(pointKey);
+            var pointName = warehousesResolved ? pointNameByKey(pointKey) : 'Серпухов / Любучаны';
             var href = productHref(tool);
             var nameHtml = '<a href="' + href + '">' + tool.name + '</a>';
             return '<div class="tool-card"><img src="' + escAttr(primary) + '" data-f1="' + escAttr(f1) + '" data-f2="' + escAttr(f2) + '" data-stage="0" alt="' + escAttr(tool.name) + '" class="tool-image loading" loading="' + (idx < 8 ? 'eager' : 'lazy') + '" decoding="async"><div class="tool-name">' + nameHtml + '</div>' + (brandModel ? '<div class="tool-brand">' + brandModel + '</div>' : '') + '<div class="tool-point">📍 ' + pointName + '</div><div class="tool-prices"><div class="price-row main"><span>1 сутки</span><span>' + (tool.tariff_1_day || 0) + ' ₽</span></div><div class="price-row"><span>3 суток</span><span>' + (tool.tariff_3_day || 0) + ' ₽/сут</span></div><div class="price-row"><span>7 суток</span><span>' + (tool.tariff_7_day || 0) + ' ₽/сут</span></div></div><div class="deposit">Залог: ' + (tool.deposit || 0) + ' ₽</div><button class="btn-card" onclick="openModal(\'' + tool.id + '\',\'' + safeName + '\',\'' + pointKey + '\')">Забронировать</button></div>';
@@ -564,8 +596,10 @@ footer a:hover{color:var(--accent)}
         var phoneDigits = document.getElementById('customerPhone').value.replace(/\D/g, '');
         var fullPhone = '+7' + phoneDigits;
         var whKey = document.getElementById('warehouseSelect').value;
-        var requestData = { equipment_id: document.getElementById('toolId').value, equipment_name: document.getElementById('toolNameHidden').value, rental_start: document.getElementById('dateStart').value, rental_end: document.getElementById('dateEnd').value, customer_name: document.getElementById('customerName').value.trim(), phone: fullPhone, comment: document.getElementById('comment').value.trim(), status: 'new' };
+        var comment = document.getElementById('comment').value.trim();
+        var requestData = { equipment_id: document.getElementById('toolId').value, equipment_name: document.getElementById('toolNameHidden').value, rental_start: document.getElementById('dateStart').value, rental_end: document.getElementById('dateEnd').value, customer_name: document.getElementById('customerName').value.trim(), phone: fullPhone, comment: comment, status: 'new' };
         if (warehouseById[whKey]) requestData.warehouse_id = whKey;
+        else requestData.comment = (comment ? comment + '\n' : '') + 'Пункт выдачи: ' + pointNameByKey(whKey);
         try {
             var r = await api('/rest/v1/site_requests', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(requestData) }, 15000);
             if (!r.ok) throw new Error('HTTP ' + r.status);
