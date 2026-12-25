@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const SB = process.env.SUPABASE_URL;
 const KEY = process.env.SUPABASE_KEY;
+const PUB_KEY = 'sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
 const BASE = 'https://procat.tech';
 
 const TR = {а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
@@ -282,7 +283,7 @@ document.querySelectorAll('img[data-f1]').forEach(function(img){
   els.forEach(function(e){ io.observe(e); });
 })();
 (function(){
-  var SB='${SB}', KEY='${KEY}';
+  var SB='${SB}', KEY='${PUB_KEY}';
   var whs=[], byId={};
   var sel=document.getElementById('fWh'), tabs=document.getElementById('ptabs');
   function nameByKey(k){ for(var i=0;i<whs.length;i++) if(whs[i].key===k) return whs[i].name; if(String(k).indexOf('name:')===0) return String(k).slice(5); return 'Серпухов'; }
@@ -419,7 +420,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
 <footer><div class="container">Прокат инструмента · Серпухов, ул. Карла Маркса, 131 · Чехов, п. Любучаны · <a href="/policy.html">Политика конфиденциальности</a></div></footer>
 <script>
 (function(){
-  var SB='${SB}', KEY='${KEY}';
+  var SB='${SB}', KEY='${PUB_KEY}';
   var TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
   function toSlug(s){return String(s||'').toLowerCase().replace(/[а-яё]/g,function(c){return TR[c]||c;}).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').substring(0,70);}
   function norm(s){return String(s||'').toLowerCase().replace(/\\s+/g,'');}
