@@ -26,5 +26,7 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add img/ products/ sitemap.xml robots.txt 404.html favicon.svg index.html
+          git add img/ products/ sitemap.xml robots.txt index.html
+          if [ -f 404.html ]; then git add 404.html; fi
+          if [ -f favicon.svg ]; then git add favicon.svg; fi
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: build images, product pages, sitemap" && git push)
