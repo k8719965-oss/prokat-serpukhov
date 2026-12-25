@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Прокат инструмента в Серпухове и Чехове (Любучаны) — от 500 ₽/сутки | 8 925 360-36-80</title>
 <meta name="description" content="Аренда строительного и измерительного инструмента: Серпухов и Чехов (п. Любучаны). Перфораторы, нивелиры, бензобуры, виброплиты от 500 ₽/сутки. Паспорт, залог, выдача в день обращения. ☎ 8 925 360-36-80">
-<meta name="keywords" content="прокат инструмента Серпухов, аренда инструмента Серпухов, прокат инструмента Чехов, прокат инструмента Любучаны, аренда инструмента Чехов, прокат перфоратора, аренда нивелира, прокат бензобура, виброплита аренда Серпухов, инструмент в аренду Московская область">
+<meta name="keywords" content="прокат инструмента Серпухов, аренда инструмента Серпухов, прокат инструмента Чехов, прокат инструмента Любучаны, аренда инструмента Чехов, прокат перфоратора, аренда нивелира, прокат бензобура, виброплита аренда Серпухов, инструмент в аренда Московская область">
 <meta name="robots" content="index, follow">
 <meta name="yandex-verification" content="3c0bb9061fb90050" />
 <meta name="yandex-verification" content="ea33db59c8df6c2b" /> 
@@ -89,6 +89,8 @@ header{position:sticky;top:0;z-index:100;background:rgba(2,10,18,0.98);backdrop-
 .tool-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 20px 50px rgba(0,0,0,0.5)}
 .tool-image{width:100%;height:160px;object-fit:contain;background:rgba(0,0,0,0.2);border-radius:8px;margin-bottom:12px;padding:10px}
 .tool-name{font-size:15px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.tool-name a{color:inherit;text-decoration:none;transition:0.2s}
+.tool-name a:hover{color:var(--accent)}
 .tool-brand{font-size:12px;color:var(--text-muted);margin-bottom:10px}
 .tool-point{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:8px}
 .tool-prices{background:rgba(0,0,0,0.2);padding:10px;border-radius:8px;margin-bottom:10px}
@@ -317,6 +319,39 @@ footer a:hover{color:var(--accent)}
     var SB_KEY = 'sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
     var PLACEHOLDER = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect fill="%23061f32" width="300" height="180"/><text fill="%239bb8cd" font-family="Arial" font-size="14" x="50%" y="50%" text-anchor="middle" dy=".3em">Нет фото</text></svg>';
 
+    // === SEO: ссылки на страницы товаров (ключ модели -> путь страницы) ===
+    var PRODUCT_MAP = [
+        ['PC6036F', 'products/vibroplita-champion-pc6036f.html'],
+        ['HR5210', 'products/perforator-makita-hr5210c.html'],
+        ['GroundDrill-5', 'products/benzobur-ada-grounddrill-5.html'],
+        ['HILDA', 'products/lazer-nivelir-hilda-4d.html'],
+        ['9069S', 'products/bolgarka-makita-9069s.html'],
+        ['RUBER-32', 'products/opticheskiy-nivelir-ada-ruber-32.html'],
+        ['GHO 6500', 'products/rubanok-bosch-gho-6500.html'],
+        ['DWE 360', 'products/pila-diskovaya-dewalt-dwe360ks.html'],
+        ['GFN3490', 'products/gazoviy-pistolet-toua-gfn3490ch.html'],
+        ['GSN50', 'products/gazoviy-montazhniy-pistolet-toua-gsn50e.html'],
+        ['DTLH', 'products/lestnica-alyumet-dtlh.html'],
+        ['МР-1600', 'products/mikser-zubr-mp-1600-2.html'],
+        ['ТВ-1-200', 'products/trubogib-inteh-tv-1-200.html'],
+        ['DWE6423', 'products/shlifmashina-dewalt-dwe6423.html'],
+        ['Schmidt Hammer', 'products/sklerometr-ada-schmidt-hammer.html'],
+        ['НЗГА', 'products/ballon-gazoviy-50l-nzga.html'],
+        ['СР 160', 'products/prosvar-sr-160.html'],
+        ['DT-8863', 'products/termometr-pirometr-dt-8863.html'],
+        ['2210.000800', 'products/izmeritelnoe-koleso-elitech.html'],
+        ['Д-16/1050', 'products/dreli-nizkooborotistaya-interskol.html'],
+        ['SK5000', 'products/zaklepochnik-absolut-sk5000.html']
+    ];
+    function normStr(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+    function productHref(tool) {
+        var hay = normStr((tool.name || '') + ' ' + (tool.brand || '') + ' ' + (tool.model || ''));
+        for (var i = 0; i < PRODUCT_MAP.length; i++) {
+            if (hay.indexOf(normStr(PRODUCT_MAP[i][0])) !== -1) return PRODUCT_MAP[i][1];
+        }
+        return null;
+    }
+
     function headers(extra) {
         var h = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY };
         if (extra) for (var k in extra) h[k] = extra[k];
@@ -407,7 +442,9 @@ footer a:hover{color:var(--accent)}
             var safeName = String(tool.name || '').replace(/'/g, "\\'");
             var pointKey = toolPointKey(tool);
             var pointName = pointNameByKey(pointKey);
-            return '<div class="tool-card"><img src="' + imgUrl + '" alt="' + tool.name + '" class="tool-image" loading="lazy" decoding="async"><div class="tool-name">' + tool.name + '</div>' + (brandModel ? '<div class="tool-brand">' + brandModel + '</div>' : '') + '<div class="tool-point">📍 ' + pointName + '</div><div class="tool-prices"><div class="price-row main"><span>1 сутки</span><span>' + (tool.tariff_1_day || 0) + ' ₽</span></div><div class="price-row"><span>3 суток</span><span>' + (tool.tariff_3_day || 0) + ' ₽/сут</span></div><div class="price-row"><span>7 суток</span><span>' + (tool.tariff_7_day || 0) + ' ₽/сут</span></div></div><div class="deposit">Залог: ' + (tool.deposit || 0) + ' ₽</div><button class="btn-card" onclick="openModal(\'' + tool.id + '\',\'' + safeName + '\',\'' + pointKey + '\')">Забронировать</button></div>';
+            var href = productHref(tool);
+            var nameHtml = href ? '<a href="' + href + '">' + tool.name + '</a>' : tool.name;
+            return '<div class="tool-card"><img src="' + imgUrl + '" alt="' + tool.name + '" class="tool-image" loading="lazy" decoding="async"><div class="tool-name">' + nameHtml + '</div>' + (brandModel ? '<div class="tool-brand">' + brandModel + '</div>' : '') + '<div class="tool-point">📍 ' + pointName + '</div><div class="tool-prices"><div class="price-row main"><span>1 сутки</span><span>' + (tool.tariff_1_day || 0) + ' ₽</span></div><div class="price-row"><span>3 суток</span><span>' + (tool.tariff_3_day || 0) + ' ₽/сут</span></div><div class="price-row"><span>7 суток</span><span>' + (tool.tariff_7_day || 0) + ' ₽/сут</span></div></div><div class="deposit">Залог: ' + (tool.deposit || 0) + ' ₽</div><button class="btn-card" onclick="openModal(\'' + tool.id + '\',\'' + safeName + '\',\'' + pointKey + '\')">Забронировать</button></div>';
         }).join('');
         grid.innerHTML = html;
         grid.querySelectorAll('img.tool-image').forEach(function(img) {
@@ -477,66 +514,6 @@ footer a:hover{color:var(--accent)}
         document.getElementById('dateEnd').min = today;
         document.getElementById('dateStart').addEventListener('change', function() { document.getElementById('dateEnd').min = this.value; });
     });
-})();
-</script>
-<!-- Ссылки «Подробнее» на страницы товаров (SEO-инжектор v2) -->
-<script>
-(function(){
-  var MAP=[
-    {m:'PC6036F',h:'products/vibroplita-champion-pc6036f.html'},
-    {m:'HR 5210',h:'products/perforator-makita-hr5210c.html'},
-    {m:'HR5210',h:'products/perforator-makita-hr5210c.html'},
-    {m:'GroundDrill-5',h:'products/benzobur-ada-grounddrill-5.html'},
-    {m:'HILDA',h:'products/lazer-nivelir-hilda-4d.html'},
-    {m:'9069S',h:'products/bolgarka-makita-9069s.html'},
-    {m:'RUBER-32',h:'products/opticheskiy-nivelir-ada-ruber-32.html'},
-    {m:'GHO 6500',h:'products/rubanok-bosch-gho-6500.html'},
-    {m:'DWE 360',h:'products/pila-diskovaya-dewalt-dwe360ks.html'},
-    {m:'GFN3490',h:'products/gazoviy-pistolet-toua-gfn3490ch.html'},
-    {m:'GSN50',h:'products/gazoviy-montazhniy-pistolet-toua-gsn50e.html'},
-    {m:'DTLH',h:'products/lestnica-alyumet-dtlh.html'},
-    {m:'МР-1600',h:'products/mikser-zubr-mp-1600-2.html'},
-    {m:'ТВ-1-200',h:'products/trubogib-inteh-tv-1-200.html'},
-    {m:'DWE6423',h:'products/shlifmashina-dewalt-dwe6423.html'},
-    {m:'Schmidt Hammer',h:'products/sklerometr-ada-schmidt-hammer.html'},
-    {m:'НЗГА',h:'products/ballon-gazoviy-50l-nzga.html'},
-    {m:'СР 160',h:'products/prosvar-sr-160.html'},
-    {m:'DT-8863',h:'products/termometr-pirometr-dt-8863.html'},
-    {m:'2210.000800',h:'products/izmeritelnoe-koleso-elitech.html'},
-    {m:'Д-16/1050',h:'products/dreli-nizkooborotistaya-interskol.html'},
-    {m:'SK5000',h:'products/zaklepochnik-absolut-sk5000.html'}
-  ];
-  var TXT='Подробнее: тарифы и заявка →';
-  function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,'');}
-  function add(){
-    var cards=document.querySelectorAll('.tool-card');
-    for(var i=0;i<cards.length;i++){
-      var card=cards[i];
-      if(card.querySelector('a[data-morelink]'))continue;
-      var hay=norm(card.textContent);
-      var hit=null;
-      for(var j=0;j<MAP.length;j++){
-        if(hay.indexOf(norm(MAP[j].m))!==-1){hit=MAP[j];break;}
-      }
-      if(!hit)continue;
-      var anchor=card.querySelector('.tool-name')||card.querySelector('.tool-brand');
-      if(!anchor)continue;
-      var a=document.createElement('a');
-      a.href=hit.h;
-      a.setAttribute('data-morelink','1');
-      a.textContent=TXT;
-      a.style.cssText='display:inline-block;margin:6px 0 2px;font-size:13px;font-weight:700;color:#d97a00;text-decoration:none;border-bottom:2px solid #ff9500;line-height:1.4;';
-      anchor.insertAdjacentElement('afterend',a);
-    }
-  }
-  var t=null;
-  function queue(){clearTimeout(t);t=setTimeout(add,300);}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queue);else queue();
-  if('MutationObserver' in window){
-    new MutationObserver(function(ms){
-      for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length){queue();return;}}
-    }).observe(document.body,{childList:true,subtree:true});
-  }
 })();
 </script>
 </body>
