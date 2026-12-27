@@ -286,7 +286,7 @@ document.querySelectorAll('img[data-f1]').forEach(function(img){
 (function(){
   var ID='${t.id}', SB='${SB}', K='${PUB_KEY}';
   function set(id, txt){ var e=document.getElementById(id); if(e) e.textContent=txt; }
-  fetch(SB+'/rest/v1/equipment?id=eq.'+ID+'&select=tariff_1_day,tariff_3_day,tariff_7_day,deposit,is_active',{headers:{apikey:K,Authorization:'Bearer '+K}})
+  fetch(SB+'/rest/v1/equipment?id=eq.'+ID+'&select=tariff_1_day,tariff_3_day,tariff_7_day,deposit,is_active',{headers:{apikey:K,Authorization:'Bearer '+K},cache:'no-store'})
     .then(function(r){return r.ok?r.json():null;})
     .then(function(d){
       if(!d||!d[0]) return; var t=d[0];
@@ -319,7 +319,7 @@ document.querySelectorAll('img[data-f1]').forEach(function(img){
     sel.value=b.getAttribute('data-key'); renderTabs();
   });
   sel.addEventListener('change', renderTabs);
-  fetch(SB+'/rest/v1/warehouses?select=id,name&is_active=eq.true&order=created_at.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+  fetch(SB+'/rest/v1/warehouses?select=id,name&is_active=eq.true&order=created_at.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'})
     .then(function(r){return r.ok?r.json():[];})
     .then(function(d){
       whs=(d&&d.length)?d:[{id:null,name:'Серпухов'},{id:null,name:'Любучаны'}];
@@ -452,7 +452,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
       return '<a class="card" href="/products/'+slugFor(t)+'.html"><b>'+esc(t.name)+'</b><em>'+esc([t.brand,t.model].filter(Boolean).join(' · '))+'</em><span>от '+(t.tariff_1_day||0)+' ₽/сут</span></a>';
     }).join('');
   }
-  fetch(SB+'/rest/v1/equipment?select=id,inventory_number,name,brand,model,tariff_1_day&is_active=eq.true&order=name.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+  fetch(SB+'/rest/v1/equipment?select=id,inventory_number,name,brand,model,tariff_1_day&is_active=eq.true&order=name.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'})
     .then(function(r){return r.ok?r.json():[];})
     .then(function(data){
       rows=data||[];
@@ -532,7 +532,7 @@ async function main() {
   xml += '  <url>\n    <loc>' + BASE + '/</loc>\n    <lastmod>' + homeDate + '</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n';
   xml += '  <url>\n    <loc>' + BASE + '/policy.html</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.3</priority>\n  </url>\n</urlset>';
   fs.writeFileSync('sitemap.xml', xml);
-  fs.writeFileSync('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + BASE + '/sitemap.xml\n');
+  fs.writeFileSync('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /crm.html\n\nSitemap: ' + BASE + '/sitemap.xml\n');
   fs.writeFileSync('favicon.svg', FAVICON_SVG);
   fs.writeFileSync('404.html', notFoundHtml());
   if (fs.existsSync('index.html')) {
@@ -543,6 +543,6 @@ async function main() {
       console.log('index.html favicon patched');
     }
   }
-  console.log('mirrored ok=' + ok + ' fail=' + fail + ' pages=' + pages + ' extras=404,favicon,booking-forms,live-prices');
+  console.log('mirrored ok=' + ok + ' fail=' + fail + ' pages=' + pages + ' extras=404,favicon,booking-forms,live-prices,robots-crm');
 }
 main().catch(e => { console.error(e); process.exit(1); });
