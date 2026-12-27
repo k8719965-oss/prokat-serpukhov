@@ -224,11 +224,11 @@ ${bm ? '<div class="brand">' + esc(bm) + '</div>' : ''}
 ${t.notes ? '<div class="desc">' + esc(t.notes) + '</div>' : '<div class="desc">Инструмент выдаётся исправным и очищенным. Залог возвращается при возврате в комплекте. Выдача в день обращения на двух точках.</div>'}
 <div class="tariffs">
 <h2>Тарифы — чем дольше срок, тем ниже цена</h2>
-<div class="trow main"><span>1 сутки</span><b>${t.tariff_1_day||0} ₽</b></div>
-<div class="trow"><span>от 3 суток</span><b>${t.tariff_3_day||0} ₽/сут</b></div>
-<div class="trow"><span>от 7 суток</span><b>${t.tariff_7_day||0} ₽/сут</b></div>
+<div class="trow main"><span>1 сутки</span><b id="p1">${t.tariff_1_day||0} ₽</b></div>
+<div class="trow"><span>от 3 суток</span><b id="p3">${t.tariff_3_day||0} ₽/сут</b></div>
+<div class="trow"><span>от 7 суток</span><b id="p7">${t.tariff_7_day||0} ₽/сут</b></div>
 </div>
-<div class="dep">Залог: ${t.deposit||0} ₽ · паспорт обязателен</div>
+<div class="dep" id="dep">Залог: ${t.deposit||0} ₽ · паспорт обязателен</div>
 <div class="cta">
 <a class="btn btn-primary" href="#book">Оставить заявку</a>
 <a class="btn btn-secondary" href="tel:+79253603680">☎ Позвонить</a>
@@ -238,7 +238,7 @@ ${t.notes ? '<div class="desc">' + esc(t.notes) + '</div>' : '<div class="desc">
 
 <section id="book" class="book reveal">
 <h2>Забронировать этот инструмент</h2>
-<p class="sub">${esc(t.name)} · залог ${t.deposit||0} ₽ · подтвердим наличие по телефону</p>
+<p class="sub">${esc(t.name)} · залог <span id="subDep">${t.deposit||0}</span> ₽ · подтвердим наличие по телефону</p>
 <div class="ptabs" id="ptabs"></div>
 <form id="bookForm">
 <input type="hidden" id="fId" value="${esc(t.id)}">
@@ -282,6 +282,23 @@ document.querySelectorAll('img[data-f1]').forEach(function(img){
   if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('on');}); return; }
   var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('on'); io.unobserve(en.target); } }); },{threshold:.12});
   els.forEach(function(e){ io.observe(e); });
+})();
+(function(){
+  var ID='${t.id}', SB='${SB}', K='${PUB_KEY}';
+  function set(id, txt){ var e=document.getElementById(id); if(e) e.textContent=txt; }
+  fetch(SB+'/rest/v1/equipment?id=eq.'+ID+'&select=tariff_1_day,tariff_3_day,tariff_7_day,deposit,is_active',{headers:{apikey:K,Authorization:'Bearer '+K}})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){
+      if(!d||!d[0]) return; var t=d[0];
+      set('p1',(t.tariff_1_day||0)+' ₽');
+      set('p3',(t.tariff_3_day||0)+' ₽/сут');
+      set('p7',(t.tariff_7_day||0)+' ₽/сут');
+      set('dep','Залог: '+(t.deposit||0)+' ₽ · паспорт обязателен');
+      set('subDep',String(t.deposit||0));
+      var ld=document.querySelector('script[type="application/ld+json"]');
+      if(ld){ try{ var o=JSON.parse(ld.textContent); if(o&&o.offers){ o.offers.price=t.tariff_1_day||0; ld.textContent=JSON.stringify(o); } }catch(e){} }
+    })
+    .catch(function(){});
 })();
 (function(){
   var SB='${SB}', KEY='${PUB_KEY}';
@@ -526,6 +543,6 @@ async function main() {
       console.log('index.html favicon patched');
     }
   }
-  console.log('mirrored ok=' + ok + ' fail=' + fail + ' pages=' + pages + ' extras=404,favicon,booking-forms');
+  console.log('mirrored ok=' + ok + ' fail=' + fail + ' pages=' + pages + ' extras=404,favicon,booking-forms,live-prices');
 }
 main().catch(e => { console.error(e); process.exit(1); });
