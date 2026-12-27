@@ -1,9 +1,14 @@
-/* price-bridge v2: читает цены из карточек CRM (DOM) + localStorage, дошлёт в Supabase. */
+/* price-bridge v3: DOM-карточки CRM + localStorage + хук сохранения -> Supabase. */
 (function(){
   if(window.__priceBridgeLoaded) return;
   window.__priceBridgeLoaded = true;
   var SB='https://jrecuhhlclxnlqqeoibe.supabase.co';
   var PUB='sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
+  var badge=document.createElement('div');
+  badge.style.cssText='position:fixed;left:12px;bottom:12px;z-index:99999;background:#0a2136;color:#2fd47f;border:1px solid #2fd47f;border-radius:10px;padding:8px 12px;font:12px Consolas,monospace;box-shadow:0 8px 24px rgba(0,0,0,.5)';
+  badge.textContent='price-bridge v3: active';
+  document.body.appendChild(badge);
+  function say(m,c){ badge.textContent='price-bridge: '+m; badge.style.color=c||'#2fd47f'; badge.style.borderColor=c||'#2fd47f'; console.log('[price-bridge] '+m); }
   function token(){
     for(var k in localStorage){
       if(k.indexOf('sb-')!==0)continue;
@@ -16,23 +21,23 @@
   }
   function n(s){ if(s==null)return null; var v=Number(String(s).replace(/\s/g,'').replace(',','.')); return isFinite(v)?v:null; }
   function fromDOM(){
-    var out={};
-    var nodes=document.querySelectorAll('div,article,li,section');
     var best={};
+    var nodes=document.querySelectorAll('div,article,li,section');
     for(var i=0;i<nodes.length;i++){
-      var el=nodes[i]; var txt=el.textContent||'';
+      var txt=nodes[i].textContent||'';
       if(txt.length>900||txt.length<40)continue;
-      var invM=txt.match(/ИНВ-\d+/); if(!invM)continue;
+      var m=txt.match(/ИНВ-\d+/); if(!m)continue;
       if(txt.indexOf('₽')===-1)continue;
-      var inv=invM[0];
-      if(!best[inv]||txt.length<best[inv].len) best[inv]={len:txt.length,txt:txt};
+      var inv=m[0];
+      if(!best[inv]||txt.length<best[inv].len)best[inv]={len:txt.length,txt:txt};
     }
+    var out={};
     Object.keys(best).forEach(function(inv){
-      var txt=best[inv].txt;
-      var p1=txt.match(/([\d\s]+)\s*₽\s*\/\s*сут/);
-      var dep=txt.match(/залог\s*([\d\s]+)\s*₽/i);
-      var p3=txt.match(/3\s*сут:\s*([\d.,\s]+)\s*₽/);
-      var p7=txt.match(/7\s*сут:\s*([\d.,\s]+)\s*₽/);
+      var t=best[inv].txt;
+      var p1=t.match(/([\d\s]+)\s*₽\s*\/\s*сут/);
+      var dep=t.match(/залог\s*([\d\s]+)\s*₽/i);
+      var p3=t.match(/3\s*сут:\s*([\d.,\s]+?)\s*₽/);
+      var p7=t.match(/7\s*сут:\s*([\d.,\s]+?)\s*₽/);
       var t1=p1?n(p1[1]):null; if(t1==null)return;
       out[inv]={t1:t1,t3:p3?n(p3[1]):t1,t7:p7?n(p7[1]):t1,dep:dep?n(dep[1]):0};
     });
@@ -56,12 +61,13 @@
     return out;
   }
   async function push(){
-    var tk=token();if(!tk)return 0;
+    var tk=token(); if(!tk){ say('нет сессии','#ffb020'); return 0; }
     var loc=fromDOM(); var ls=fromLS();
     Object.keys(ls).forEach(function(k){ if(!loc[k])loc[k]=ls[k]; });
-    if(!Object.keys(loc).length)return 0;
+    window.__crmScan=loc;
+    if(!Object.keys(loc).length){ say('карточек не найдено','#ffb020'); return 0; }
     var r=await fetch(SB+'/rest/v1/equipment?select=id,inventory_number,tariff_1_day,tariff_3_day,tariff_7_day,deposit',{headers:{apikey:PUB,Authorization:'Bearer '+tk},cache:'no-store'});
-    if(!r.ok)return 0;
+    if(!r.ok){ say('чтение базы '+r.status,'#ff5468'); return 0; }
     var rows=await r.json(),cnt=0;
     for(var i=0;i<rows.length;i++){
       var row=rows[i];var L=loc[String(row.inventory_number||'').toUpperCase()];if(!L)continue;
@@ -72,13 +78,20 @@
       if(Number(row.deposit)!==L.dep)ch.deposit=L.dep;
       if(!Object.keys(ch).length)continue;
       var pr=await fetch(SB+'/rest/v1/equipment?id=eq.'+row.id,{method:'PATCH',headers:{apikey:PUB,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(ch)});
-      if(pr.ok){cnt++;console.log('[price-bridge] в облако: '+row.inventory_number+' '+JSON.stringify(ch));}
-      else console.warn('[price-bridge] PATCH fail '+row.inventory_number+' '+pr.status);
+      if(pr.ok){cnt++;say('в облако '+row.inventory_number+' '+JSON.stringify(ch));}
+      else say('PATCH '+row.inventory_number+' '+pr.status,'#ff5468');
     }
-    if(cnt)console.log('[price-bridge] отправлено правок: '+cnt);
+    if(!cnt)say('расхождений нет ('+Object.keys(loc).length+' карточек)');
     return cnt;
   }
   window.__pushPrices=push;
-  setTimeout(push,3000);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('button');
+    if(b&&/сохранить/i.test(b.textContent||''))setTimeout(push,900);
+  },true);
+  var _set=localStorage.setItem.bind(localStorage);
+  localStorage.setItem=function(k,v){ _set(k,v); if(k.indexOf('prokat')===0||k.indexOf('sb-')===0){ clearTimeout(window.__pbT); window.__pbT=setTimeout(push,1200); } };
+  setTimeout(push,2500);
   setInterval(push,15000);
+  say('v3 active');
 })();
