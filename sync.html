@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пульт цен и синхронизации — Прокат инструмента</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{
+  --bg:#04101c; --bg2:#071a2b; --surface:#0a2136; --surface2:#0d2a44; --overlay:rgba(3,10,18,.86);
+  --line:#12466e; --line2:#1a5c8f;
+  --ink:#eaf4ff; --muted:#8fb3cc; --dim:#5f83a0;
+  --blue:#19a7ff; --blue2:#0b7fd4; --amber:#ffb020; --green:#2fd47f; --red:#ff5468; --violet:#8b7bff;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-color:var(--line2) var(--bg2);scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;border:2px solid var(--bg2)}
+::-webkit-scrollbar-thumb:hover{background:var(--blue)}
+body{
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(25,167,255,.16), transparent 65%),
+    radial-gradient(700px 380px at -10% 110%, rgba(139,123,255,.12), transparent 65%),
+    radial-gradient(520px 300px at 50% 50%, rgba(255,176,32,.05), transparent 70%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 40%);
+  color:var(--ink); font:14px/1.5 "Segoe UI",Arial,sans-serif; min-height:100vh;
+}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);background-size:26px 26px;}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 16px 60px}
+header{position:sticky;top:0;z-index:40;background:var(--overlay);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
+.bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
+.brand .ic{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-size:17px;box-shadow:0 6px 18px rgba(25,167,255,.35)}
+.brand small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);font-size:12px;font-weight:700;color:var(--muted)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.pill.ok{color:var(--green);border-color:rgba(47,212,127,.4)} .pill.ok .dot{background:var(--green);box-shadow:0 0 10px var(--green)}
+.pill.warn{color:var(--amber);border-color:rgba(255,176,32,.4)} .pill.warn .dot{background:var(--amber)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;border:1px solid transparent;font-weight:700;font-size:13px;cursor:pointer;transition:.18s;color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));box-shadow:0 6px 20px rgba(25,167,255,.35)}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-ghost{background:var(--surface);border-color:var(--line2);color:var(--blue)}
+.btn-ghost:hover{border-color:var(--blue);background:var(--surface2)}
+.btn-amber{background:linear-gradient(135deg,var(--amber),#e08900);color:#241500}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted)}
+.switch input{display:none}
+.switch .tr{width:40px;height:22px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);position:relative;transition:.2s}
+.switch .tr::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:.2s}
+.switch input:checked + .tr{background:rgba(47,212,127,.25);border-color:var(--green)}
+.switch input:checked + .tr::after{left:20px;background:var(--green);box-shadow:0 0 10px var(--green)}
+.hero{padding:26px 0 6px}
+.hero h1{font-size:26px;font-weight:900;letter-spacing:.2px}
+.hero h1 span{background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);font-size:13px;margin-top:6px;max-width:760px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{background:linear-gradient(160deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;inset:auto -20% -60% auto;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(25,167,255,.18),transparent 70%)}
+.stat b{display:block;font-size:24px;font-weight:900}
+.stat span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.stat.g b{color:var(--green)} .stat.a b{color:var(--amber)} .stat.v b{color:var(--violet)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.field input,.field select{background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:9px 11px;color:var(--ink);font-size:13px;min-width:150px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(25,167,255,.18)}
+.field.grow{flex:1;min-width:220px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:64px;background:var(--surface2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line2);z-index:5}
+td{padding:8px;border-bottom:1px solid rgba(18,70,110,.5);vertical-align:middle}
+tr:hover td{background:rgba(25,167,255,.05)}
+.nm{font-weight:700}
+.meta{color:var(--dim);font-size:11px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;background:rgba(139,123,255,.15);border:1px solid rgba(139,123,255,.4);color:var(--violet)}
+td input[type=number]{width:88px;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;padding:7px 8px;color:var(--ink);font-size:13px}
+td input[type=number]:focus{outline:none;border-color:var(--blue)}
+td input.dirty{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,176,32,.15)}
+td input.saved{border-color:var(--green)}
+.rowbtn{padding:7px 12px;font-size:12px}
+.log{max-height:220px;overflow:auto;font:12px/1.6 Consolas,monospace;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.log div{border-bottom:1px dashed rgba(18,70,110,.4);padding:3px 0}
+.log .t{color:var(--dim)} .log .ok{color:var(--green)} .log .warn{color:var(--amber)} .log .err{color:var(--red)} .log .info{color:var(--blue)}
+.toastbox{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.toast{background:var(--surface2);border:1px solid var(--green);border-left:4px solid var(--green);border-radius:10px;padding:11px 14px;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,.5);animation:pop .25s ease}
+.toast.err{border-color:var(--red);border-left-color:var(--red)}
+.toast.warn{border-color:var(--amber);border-left-color:var(--amber)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.login{position:fixed;inset:0;z-index:80;background:var(--overlay);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px}
+.login .card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line2);border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.login h2{font-size:20px;font-weight:900;margin-bottom:4px}
+.login p{color:var(--muted);font-size:12px;margin-bottom:16px}
+.login .field{margin-bottom:12px}
+.login input{width:100%}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+a.lnk{color:var(--blue);font-size:12px;font-weight:700;text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:6px 10px}
+a.lnk:hover{border-color:var(--blue)}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}th{position:static}.tablewrap{overflow-x:auto}table{min-width:760px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><div class="ic">⚙</div><div>Пульт цен<small>синхронизация CRM → сайт</small></div></div>
+  <div class="spacer"></div>
+  <span class="pill" id="sessPill"><span class="dot"></span><span id="sessTxt">нет сессии</span></span>
+  <label class="switch"><input type="checkbox" id="autoSync" checked><span class="tr"></span>Автосинхронизация 20с</label>
+  <button class="btn btn-amber" id="syncNow">⇄ Синхронизировать из CRM</button>
+  <button class="btn btn-ghost" id="undoBtn" disabled>↩ Отменить</button>
+</div></header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Цены <span>в одном месте</span></h1>
+    <p>Пульт читает правки из локального хранилища CRM и дошлёт их в облако Supabase, либо правьте тарифы прямо здесь. Каталог сайта и страницы товаров подтягивают новые цены автоматически — без пересборки.</p>
+    <div class="links">
+      <a class="lnk" href="/crm.html" target="_blank">Открыть CRM</a>
+      <a class="lnk" href="/" target="_blank">Открыть сайт</a>
+      <a class="lnk" href="/#catalog" target="_blank">Каталог</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stTotal">0</b><span>позиций</span></div>
+    <div class="stat g"><b id="stSynced">0</b><span>отправлено в облако</span></div>
+    <div class="stat a"><b id="stDirty">0</b><span>несохранённых правок</span></div>
+    <div class="stat v"><b id="stCrm">0</b><span>найдено в CRM-кэше</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <div class="field grow"><label>Поиск</label><input id="q" type="search" placeholder="Название, бренд, модель, инв. номер…"></div>
+      <div class="field"><label>Склад</label><select id="fWh"><option value="">Все склады</option></select></div>
+      <div class="field"><label>Сортировка</label><select id="fSort"><option value="name">По названию</option><option value="p1desc">Цена 1 сут ↓</option><option value="p1asc">Цена 1 сут ↑</option><option value="upd">Недавно изменённые</option></select></div>
+      <div class="field"><label>Изменить на %</label><input id="pct" type="number" step="1" placeholder="-10 / +5"></div>
+      <div class="field"><label>&nbsp;</label><button class="btn btn-ghost" id="applyPct">% к отфильтрованным</button></div>
+      <div class="field"><label>&nbsp;</label><button class="btn btn-primary" id="saveAll">Сохранить изменённые</button></div>
+    </div>
+  </div>
+
+  <div class="panel tablewrap" style="padding:6px 10px">
+    <table>
+      <thead><tr><th>Инструмент</th><th>1 сут</th><th>3 сут</th><th>7 сут</th><th>Залог</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>Нет позиций под фильтр.</div>
+  </div>
+
+  <div class="panel">
+    <div class="field" style="margin-bottom:8px"><label>Журнал синхронизации</label></div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<div class="toastbox" id="toasts"></div>
+
+<div class="login" id="login" hidden>
+  <div class="card">
+    <h2>Вход оператора</h2>
+    <p>Тот же аккаунт Supabase, что и в CRM. Сессия CRM подхватывается автоматически, если вы уже вошли в CRM на этом домене.</p>
+    <div class="field"><label>Email</label><input id="em" type="email" placeholder="sergey@prokat.local"></div>
+    <div class="field"><label>Пароль</label><input id="pw" type="password"></div>
+    <button class="btn btn-primary" id="loginBtn" style="width:100%">Войти</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var SB='https://jrecuhhlclxnlqqeoibe.supabase.co';
+var PUB='sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
+var OWN='prokat_price_pulse_v1';
+var state={token:null,email:null,rows:[],whs:[],last:null,synced:0};
+var $=function(id){return document.getElementById(id);};
+
+function log(msg,cls){var d=document.createElement('div');d.innerHTML='<span class="t">'+new Date().toLocaleTimeString('ru-RU')+'</span> <span class="'+(cls||'info')+'">'+msg+'</span>';var L=$('log');L.prepend(d);while(L.children.length>120)L.removeChild(L.lastChild);}
+function toast(msg,cls){var t=document.createElement('div');t.className='toast'+(cls?' '+cls:'');t.textContent=msg;$('toasts').appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='.3s';setTimeout(function(){t.remove();},320);},4200);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function num(v){var n=Number(v);return isFinite(n)?n:null;}
+
+function readSession(){
+  try{var own=JSON.parse(localStorage.getItem(OWN));if(own&&own.access_token)return own;}catch(e){}
+  for(var k in localStorage){
+    if(k.indexOf('sb-')!==0)continue;
+    try{var o=JSON.parse(localStorage.getItem(k));
+      if(o&&o.access_token)return {access_token:o.access_token,email:(o.user&&o.user.email)||''};
+      if(o&&o.currentSession&&o.currentSession.access_token)return {access_token:o.currentSession.access_token,email:(o.currentSession.user&&o.currentSession.user.email)||''};
+    }catch(e){}
+  }
+  return null;
+}
+function setSession(s){state.token=s.access_token;state.email=s.email||'';try{localStorage.setItem(OWN,JSON.stringify(s));}catch(e){}
+  $('sessPill').className='pill ok';$('sessTxt').textContent=state.email||'оператор';$('login').hidden=true;}
+function clearSession(){state.token=null;try{localStorage.removeItem(OWN);}catch(e){}$('sessPill').className='pill warn';$('sessTxt').textContent='нет сессии';$('login').hidden=false;}
+
+function hdr(extra){var h={apikey:PUB,'Content-Type':'application/json'};if(state.token)h.Authorization='Bearer '+state.token;if(extra)for(var k in extra)h[k]=extra[k];return h;}
+async function api(path,opts){
+  opts=opts||{};
+  var r=await fetch(SB+path,{method:opts.method||'GET',headers:hdr(opts.headers),body:opts.body,cache:'no-store'});
+  if(r.status===401&&state.token){clearSession();throw new Error('Сессия истекла — войдите снова');}
+  return r;
+}
+
+async function login(){
+  var em=$('em').value.trim(),pw=$('pw').value;
+  if(!em||!pw){toast('Введите email и пароль','warn');return;}
+  var r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
+  if(!r.ok){toast('Неверный логин/пароль','err');log('ошибка входа: '+r.status,'err');return;}
+  var s=await r.json();setSession({access_token:s.access_token,refresh_token:s.refresh_token,email:(s.user&&s.user.email)||em});
+  log('вход выполнен: '+state.email,'ok');await boot();
+}
+
+function crmLocal(){
+  var out={};
+  for(var k in localStorage){
+    if(k===OWN)continue;
+    var raw=localStorage.getItem(k);if(!raw||raw.length<20)continue;
+    var d;try{d=JSON.parse(raw);}catch(e){continue;}
+    var arr=Array.isArray(d)?d:(d&&Array.isArray(d.items)?d.items:(d&&Array.isArray(d.equipment)?d.equipment:(d&&Array.isArray(d.tools)?d.tools:null)));
+    if(!arr)continue;
+    arr.forEach(function(it){
+      if(!it||typeof it!=='object')return;
+      var inv=it.inventory_number||it.inv||it.code;if(!inv)return;
+      var t1=num(it.tariff_1_day!=null?it.tariff_1_day:(it.price_1_day!=null?it.price_1_day:it.day1));
+      if(t1==null)return;
+      var t3=num(it.tariff_3_day!=null?it.tariff_3_day:(it.price_3_day!=null?it.price_3_day:it.day3));if(t3==null)t3=t1;
+      var t7=num(it.tariff_7_day!=null?it.tariff_7_day:(it.price_7_day!=null?it.price_7_day:it.day7));if(t7==null)t7=t1;
+      var dep=num(it.deposit!=null?it.deposit:it.zalog);if(dep==null)dep=0;
+      out[String(inv).toUpperCase()]={t1:t1,t3:t3,t7:t7,dep:dep};
+    });
+  }
+  return out;
+}
+
+async function bridge(manual){
+  if(!state.token){if(manual)toast('Сначала войдите','warn');return 0;}
+  var loc=crmLocal();$('stCrm').textContent=Object.keys(loc).length;
+  if(!Object.keys(loc).length){if(manual){toast('В CRM-кэше нет правок цен. Правьте в таблице ниже.','warn');log('CRM-кэш пуст — нечего синхронизировать','warn');}return 0;}
+  var n=0;
+  for(var i=0;i<state.rows.length;i++){
+    var row=state.rows[i];var L=loc[String(row.inventory_number||'').toUpperCase()];if(!L)continue;
+    var ch={};
+    if(Number(row.tariff_1_day)!==L.t1)ch.tariff_1_day=L.t1;
+    if(Number(row.tariff_3_day)!==L.t3)ch.tariff_3_day=L.t3;
+    if(Number(row.tariff_7_day)!==L.t7)ch.tariff_7_day=L.t7;
+    if(Number(row.deposit)!==L.dep)ch.deposit=L.dep;
+    if(!Object.keys(ch).length)continue;
+    var r=await api('/rest/v1/equipment?id=eq.'+row.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(ch)});
+    if(r.ok){Object.assign(row,ch);n++;state.synced++;log('CRM→облако: '+esc(row.name)+' '+JSON.stringify(ch),'ok');}
+    else log('ошибка PATCH '+esc(row.name)+': '+r.status,'err');
+  }
+  $('stSynced').textContent=state.synced;
+  if(n){toast('Отправлено в облако: '+n+' поз. Сайт обновится сам.');render();}
+  else if(manual){toast('Расхождений CRM↔облако нет.','warn');}
+  return n;
+}
+
+function filtered(){
+  var q=($('q').value||'').toLowerCase().trim(),w=$('fWh').value,s=$('fSort').value;
+  var list=state.rows.filter(function(t){
+    if(w&&t.warehouse_id!==w)return false;
+    if(!q)return true;
+    return ((t.name||'')+' '+(t.brand||'')+' '+(t.model||'')+' '+(t.inventory_number||'')).toLowerCase().indexOf(q)!==-1;
+  });
+  list.sort(function(a,b){
+    if(s==='p1desc')return (b.tariff_1_day||0)-(a.tariff_1_day||0);
+    if(s==='p1asc')return (a.tariff_1_day||0)-(b.tariff_1_day||0);
+    if(s==='upd')return String(b.updated_at||'').localeCompare(String(a.updated_at||''));
+    return String(a.name||'').localeCompare(String(b.name||''),'ru');
+  });
+  return list;
+}
+function whName(id){for(var i=0;i<state.whs.length;i++)if(state.whs[i].id===id)return state.whs[i].name;return '—';}
+function dirtyCount(){var n=0;document.querySelectorAll('#tbody input.dirty').forEach(function(){n++;});$('stDirty').textContent=n;return n;}
+
+function render(){
+  var list=filtered();
+  $('stTotal').textContent=state.rows.length;
+  $('empty').hidden=list.length>0;
+  $('tbody').innerHTML=list.map(function(t){
+    return '<tr data-id="'+t.id+'">'
+      +'<td><div class="nm">'+esc(t.name)+'</div><div class="meta">'+esc([t.brand,t.model].filter(Boolean).join(' · '))+' · '+esc(t.inventory_number)+' · <span class="badge">'+esc(whName(t.warehouse_id))+'</span></div></td>'
+      +['tariff_1_day','tariff_3_day','tariff_7_day','deposit'].map(function(f){return '<td><input type="number" min="0" step="10" data-f="'+f+'" value="'+(t[f]==null?0:t[f])+'"></td>';}).join('')
+      +'<td><button class="btn btn-ghost rowbtn" data-save="'+t.id+'">Сохранить</button></td></tr>';
+  }).join('');
+  dirtyCount();
+}
+function rowVals(tr){var o={};tr.querySelectorAll('input[data-f]').forEach(function(i){o[i.getAttribute('data-f')]=Number(i.value||0);});return o;}
+function mark(tr,cls){tr.querySelectorAll('input[data-f]').forEach(function(i){i.classList.remove('dirty','saved');if(cls)i.classList.add(cls);});dirtyCount();}
+
+async function saveRow(id){
+  var tr=document.querySelector('#tbody tr[data-id="'+id+'"]');if(!tr)return;
+  var t=state.rows.find(function(x){return x.id===id;});var v=rowVals(tr);var ch={};
+  Object.keys(v).forEach(function(k){if(v[k]!==Number(t[k]))ch[k]=v[k];});
+  if(!Object.keys(ch).length){toast('Нет изменений по позиции','warn');return;}
+  state.last={id:id,prev:{tariff_1_day:t.tariff_1_day,tariff_3_day:t.tariff_3_day,tariff_7_day:t.tariff_7_day,deposit:t.deposit}};
+  $('undoBtn').disabled=false;
+  Object.assign(t,ch);mark(tr,'saved');render();
+  var r=await api('/rest/v1/equipment?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(ch)});
+  if(r.ok){state.synced++;$('stSynced').textContent=state.synced;log('сохранено: '+esc(t.name)+' '+JSON.stringify(ch),'ok');toast('Сохранено: '+t.name);}
+  else{Object.assign(t,state.last.prev);render();toast('Ошибка сохранения: '+r.status,'err');log('ошибка PATCH: '+r.status,'err');}
+}
+async function saveAll(){
+  var items=[];
+  document.querySelectorAll('#tbody tr').forEach(function(tr){
+    var id=tr.getAttribute('data-id');var t=state.rows.find(function(x){return x.id===id;});var v=rowVals(tr);var ch={};
+    Object.keys(v).forEach(function(k){if(v[k]!==Number(t[k]))ch[k]=v[k];});
+    if(Object.keys(ch).length)items.push({t:t,ch:ch,tr:tr});
+  });
+  if(!items.length){toast('Нет несохранённых правок','warn');return;}
+  var ok=0;
+  for(var i=0;i<items.length;i++){
+    var it=items[i];Object.assign(it.t,it.ch);
+    var r=await api('/rest/v1/equipment?id=eq.'+it.t.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(it.ch)});
+    if(r.ok){ok++;state.synced++;log('сохранено: '+esc(it.t.name),'ok');}else log('ошибка: '+esc(it.t.name)+' '+r.status,'err');
+  }
+  $('stSynced').textContent=state.synced;render();
+  toast('Сохранено: '+ok+' из '+items.length+'. Сайт подтянет цены сам.');
+}
+async function undo(){
+  if(!state.last)return;
+  var L=state.last;state.last=null;$('undoBtn').disabled=true;
+  var t=state.rows.find(function(x){return x.id===L.id;});if(!t)return;
+  Object.assign(t,L.prev);render();
+  var r=await api('/rest/v1/equipment?id=eq.'+L.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(L.prev)});
+  if(r.ok){log('откат: '+esc(t.name),'warn');toast('Откат выполнен: '+t.name,'warn');}
+}
+function applyPct(){
+  var p=Number($('pct').value);if(!p){toast('Укажите процент, например -10 или +5','warn');return;}
+  var n=0;
+  document.querySelectorAll('#tbody tr').forEach(function(tr){
+    ['tariff_1_day','tariff_3_day','tariff_7_day'].forEach(function(f){
+      var i=tr.querySelector('input[data-f="'+f+'"]');var v=Number(i.value||0);
+      var nv=Math.max(0,Math.round(v*(1+p/100)/10)*10);
+      if(nv!==v){i.value=nv;n++;}
+    });
+    mark(tr,'dirty');
+  });
+  toast('Изменено полей: '+n+'. Нажмите «Сохранить изменённые».','warn');
+}
+
+async function boot(){
+  var wr=await api('/rest/v1/warehouses?select=id,name&order=name.asc');
+  state.whs=wr.ok?await wr.json():[];
+  $('fWh').innerHTML='<option value="">Все склады</option>'+state.whs.map(function(w){return '<option value="'+w.id+'">'+esc(w.name)+'</option>';}).join('');
+  var r=await api('/rest/v1/equipment?select=id,inventory_number,name,brand,model,warehouse_id,tariff_1_day,tariff_3_day,tariff_7_day,deposit,is_active,updated_at&order=name.asc');
+  if(!r.ok){toast('Не удалось загрузить каталог: '+r.status,'err');return;}
+  state.rows=await r.json();render();
+  log('каталог загружен: '+state.rows.length+' поз.','info');
+  await bridge(false);
+}
+
+$('loginBtn').addEventListener('click',function(){login().catch(function(e){toast(e.message,'err');});});
+$('pw').addEventListener('keydown',function(e){if(e.key==='Enter')login();});
+$('syncNow').addEventListener('click',function(){bridge(true).catch(function(e){toast(e.message,'err');});});
+$('saveAll').addEventListener('click',function(){saveAll().catch(function(e){toast(e.message,'err');});});
+$('undoBtn').addEventListener('click',function(){undo().catch(function(e){toast(e.message,'err');});});
+$('applyPct').addEventListener('click',applyPct);
+$('q').addEventListener('input',render);
+$('fWh').addEventListener('change',render);
+$('fSort').addEventListener('change',render);
+$('tbody').addEventListener('input',function(e){var tr=e.target.closest('tr');if(tr)mark(tr,'dirty');});
+$('tbody').addEventListener('click',function(e){var b=e.target.closest('[data-save]');if(b)saveRow(b.getAttribute('data-save')).catch(function(err){toast(err.message,'err');});});
+setInterval(function(){if($('autoSync').checked&&!document.hidden)bridge(false).catch(function(){});},20000);
+
+var s=readSession();
+if(s){setSession(s);boot().catch(function(e){log(e.message,'err');});}
+else{$('login').hidden=false;$('sessPill').className='pill warn';}
+})();
+</script>
+</body>
+</html>
