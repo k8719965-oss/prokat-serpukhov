@@ -3491,5 +3491,61 @@ state.sb=null;state.mode="local";
 }
 boot();
 </script>
+<script>
+/* price-bridge: переносит локальные правки тарифов CRM в облако Supabase */
+(function(){
+  var SB='https://jrecuhhlclxnlqqeoibe.supabase.co';
+  var PUB='sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
+  function token(){
+    var keys=['sb-jrecuhhlclxnlqqeoibe.supabase.co-auth','sb-jrecuhhlclxnlqqeoibe.supabase-auth-token'];
+    for(var i=0;i<keys.length;i++){ try{ var o=JSON.parse(localStorage.getItem(keys[i])); if(o&&o.access_token) return o.access_token; if(o&&o.currentSession&&o.currentSession.access_token) return o.currentSession.access_token; }catch(e){} }
+    for(var k in localStorage){ if(k.indexOf('sb-')===0){ try{ var o2=JSON.parse(localStorage.getItem(k)); if(o2&&o2.access_token) return o2.access_token; if(o2&&o2.currentSession&&o2.currentSession.access_token) return o2.currentSession.access_token; }catch(e){} } }
+    return null;
+  }
+  function num(v){ var n=Number(v); return isFinite(n)?n:null; }
+  function localItems(){
+    var out={};
+    for(var k in localStorage){
+      var raw=localStorage.getItem(k); if(!raw||raw.length<10) continue;
+      var d; try{ d=JSON.parse(raw); }catch(e){ continue; }
+      var arr = Array.isArray(d)? d : (d&&Array.isArray(d.items)? d.items : (d&&Array.isArray(d.equipment)? d.equipment : (d&&Array.isArray(d.tools)? d.tools : null)));
+      if(!arr) continue;
+      arr.forEach(function(it){
+        if(!it||typeof it!=='object') return;
+        var inv=it.inventory_number||it.inv||it.code; if(!inv) return;
+        var t1=num(it.tariff_1_day!=null?it.tariff_1_day:(it.price_1_day!=null?it.price_1_day:it.day1));
+        if(t1==null) return;
+        var t3=num(it.tariff_3_day!=null?it.tariff_3_day:(it.price_3_day!=null?it.price_3_day:it.day3)); if(t3==null)t3=t1;
+        var t7=num(it.tariff_7_day!=null?it.tariff_7_day:(it.price_7_day!=null?it.price_7_day:it.day7)); if(t7==null)t7=t1;
+        var dep=num(it.deposit!=null?it.deposit:it.zalog); if(dep==null)dep=0;
+        out[String(inv).toUpperCase()]={t1:t1,t3:t3,t7:t7,dep:dep};
+      });
+    }
+    return out;
+  }
+  async function push(){
+    var tk=token(); if(!tk) return;
+    var loc=localItems(); if(!Object.keys(loc).length) return;
+    var r=await fetch(SB+'/rest/v1/equipment?select=id,inventory_number,tariff_1_day,tariff_3_day,tariff_7_day,deposit',{headers:{apikey:PUB,Authorization:'Bearer '+tk},cache:'no-store'});
+    if(!r.ok) return;
+    var rows=await r.json(); var n=0;
+    for(var i=0;i<rows.length;i++){
+      var row=rows[i]; var L=loc[String(row.inventory_number||'').toUpperCase()]; if(!L) continue;
+      var ch={};
+      if(Number(row.tariff_1_day)!==L.t1) ch.tariff_1_day=L.t1;
+      if(Number(row.tariff_3_day)!==L.t3) ch.tariff_3_day=L.t3;
+      if(Number(row.tariff_7_day)!==L.t7) ch.tariff_7_day=L.t7;
+      if(Number(row.deposit)!==L.dep) ch.deposit=L.dep;
+      if(Object.keys(ch).length){
+        var pr=await fetch(SB+'/rest/v1/equipment?id=eq.'+row.id,{method:'PATCH',headers:{apikey:PUB,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(ch)});
+        if(pr.ok) n++;
+      }
+    }
+    if(n) console.log('[price-bridge] отправлено в облако правок: '+n);
+  }
+  push(); setInterval(push,15000);
+  window.__pushPrices=push;
+})();
+</script>
 </body>
 </html>
