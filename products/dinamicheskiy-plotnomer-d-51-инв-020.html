@@ -190,7 +190,7 @@ document.querySelectorAll('img[data-f1]').forEach(function(img){
 (function(){
   var ID='a6d1ce59-b8d9-452e-9bd6-ba0c02f740de', SB='https://jrecuhhlclxnlqqeoibe.supabase.co', K='sb_publishable_zqAMRBmuYbOAtupgert51g_X36sXAqf';
   function set(id, txt){ var e=document.getElementById(id); if(e) e.textContent=txt; }
-  fetch(SB+'/rest/v1/equipment?id=eq.'+ID+'&select=tariff_1_day,tariff_3_day,tariff_7_day,deposit,is_active',{headers:{apikey:K,Authorization:'Bearer '+K}})
+  fetch(SB+'/rest/v1/equipment?id=eq.'+ID+'&select=tariff_1_day,tariff_3_day,tariff_7_day,deposit,is_active',{headers:{apikey:K,Authorization:'Bearer '+K},cache:'no-store'})
     .then(function(r){return r.ok?r.json():null;})
     .then(function(d){
       if(!d||!d[0]) return; var t=d[0];
@@ -223,7 +223,7 @@ document.querySelectorAll('img[data-f1]').forEach(function(img){
     sel.value=b.getAttribute('data-key'); renderTabs();
   });
   sel.addEventListener('change', renderTabs);
-  fetch(SB+'/rest/v1/warehouses?select=id,name&is_active=eq.true&order=created_at.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+  fetch(SB+'/rest/v1/warehouses?select=id,name&is_active=eq.true&order=created_at.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'})
     .then(function(r){return r.ok?r.json():[];})
     .then(function(d){
       whs=(d&&d.length)?d:[{id:null,name:'Серпухов'},{id:null,name:'Любучаны'}];
