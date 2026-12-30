@@ -53,7 +53,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
 <body>
 <header><div class="container header-inner">
 <a class="logo" href="/"><span class="logo-icon">⚙</span><span>ПРОКАТ<br><small style="color:var(--accent);font-size:12px">ИНСТРУМЕНТА</small></span></a>
-<nav class="nav"><a href="/#catalog">Каталог</a><a href="/#conditions">Условия</a><a href="/#contacts">Контакты</a></nav>
+<nav class="nav"><a href="/#catalog">Каталог</a><a href="/price.html">Прайс-лист</a><a href="/#conditions">Условия</a><a href="/#contacts">Контакты</a></nav>
 <a class="header-phone" href="tel:+79253603680">☎ 8 925 360-36-80</a>
 </div></header>
 <div class="container wrap">
@@ -82,18 +82,18 @@ footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
   function render(list){
     if(!list.length){ res.innerHTML='<div class="hint" style="grid-column:1/-1;text-align:center">Ничего не нашлось. Позвоните: <a href="tel:+79253603680">8 925 360-36-80</a></div>'; return; }
     res.innerHTML=list.slice(0,9).map(function(t){
-      return '<a class="card" href="/products/'+slugFor(t)+'.html"><b>'+esc(t.name)+'</b><em>'+esc([t.brand,t.model].filter(Boolean).join(' · '))+'</em><span>от '+(t.tariff_1_day||0)+' ₽/сут</span></a>';
+      return '<a class="card" href="/products/'+encodeURI(slugFor(t))+'.html"><b>'+esc(t.name)+'</b><em>'+esc([t.brand,t.model].filter(Boolean).join(' · '))+'</em><span>от '+(t.tariff_1_day||0)+' ₽/сут</span></a>';
     }).join('');
   }
   fetch(SB+'/rest/v1/equipment?select=id,inventory_number,name,brand,model,tariff_1_day&is_active=eq.true&order=name.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'})
     .then(function(r){return r.ok?r.json():[];})
     .then(function(data){
       rows=data||[];
-      var p=location.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,'');
+      var p=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,'').replace(/\.html$/,'');
       var target=null;
-      rows.forEach(function(t){ var s=slugFor(t); if(p==='products/'+s) target='/products/'+s+'.html'; });
-      if(!target){ rows.forEach(function(t){ var b=toSlug((t.name||'')+' '+(t.model||'')); if(p==='products/'+b) target='/products/'+slugFor(t)+'.html'; }); }
-      if(target && target!==location.pathname){ location.replace(target); return; }
+      rows.forEach(function(t){ var s=slugFor(t); if(p==='products/'+s) target='/products/'+encodeURI(s)+'.html'; });
+      if(!target){ rows.forEach(function(t){ var b=toSlug((t.name||'')+' '+(t.model||'')); if(p==='products/'+b) target='/products/'+encodeURI(slugFor(t))+'.html'; }); }
+      if(target && decodeURIComponent(target)!==decodeURIComponent(location.pathname)){ location.replace(target); return; }
       render(rows);
     })
     .catch(function(){ render([]); });
