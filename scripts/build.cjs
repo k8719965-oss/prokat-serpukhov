@@ -10,6 +10,7 @@ const TR = {а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'
 const toSlug = s => String(s||'').toLowerCase().replace(/[а-яё]/g, c => TR[c]||c).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').substring(0,70);
 const norm = s => String(s||'').toLowerCase().replace(/\s+/g,'');
 const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const enc = u => encodeURI(String(u||''));
 
 const LEGACY = [
   ['PC6036F','vibroplita-champion-pc6036f'],
@@ -99,7 +100,7 @@ function pageHtml(t, slug, localImg, related) {
     ]
   });
   const relHtml = related.length ? '<div class="related"><h2>Похожие инструменты</h2><div class="rel-grid">' +
-    related.map(r => '<a class="rel-card" href="/products/' + r.slug + '.html"><span class="rel-name">' + esc(r.name) + '</span><span class="rel-price">от ' + (r.tariff_1_day||0) + ' ₽/сут</span></a>').join('') +
+    related.map(r => '<a class="rel-card" href="/products/' + enc(r.slug) + '.html"><span class="rel-name">' + esc(r.name) + '</span><span class="rel-price">от ' + (r.tariff_1_day||0) + ' ₽/сут</span></a>').join('') +
     '</div></div>' : '';
   return `<!DOCTYPE html>
 <html lang="ru">
@@ -109,11 +110,11 @@ function pageHtml(t, slug, localImg, related) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="${abs}">
+<link rel="canonical" href="${esc(abs)}">
 <meta property="og:type" content="product">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${abs}">
+<meta property="og:url" content="${esc(abs)}">
 ${img && !img.startsWith('data:') ? '<meta property="og:image" content="' + esc(BASE + img) + '">' : ''}
 <meta property="og:locale" content="ru_RU">
 ${HEAD_EXTRA}
@@ -210,7 +211,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
 <body>
 <header><div class="container header-inner">
 <a class="logo" href="/"><span class="logo-icon">⚙</span><span>ПРОКАТ<br><small style="color:var(--accent);font-size:12px">ИНСТРУМЕНТА</small></span></a>
-<nav class="nav"><a href="/#catalog">Каталог</a><a href="/#conditions">Условия</a><a href="/#how">Как арендовать</a><a href="/#contacts">Контакты</a></nav>
+<nav class="nav"><a href="/#catalog">Каталог</a><a href="/price.html">Прайс-лист</a><a href="/#conditions">Условия</a><a href="/#how">Как арендовать</a><a href="/#contacts">Контакты</a></nav>
 <a class="header-phone" href="tel:+79253603680">☎ 8 925 360-36-80</a>
 </div></header>
 <div class="container">
@@ -267,7 +268,7 @@ ${t.notes ? '<div class="desc">' + esc(t.notes) + '</div>' : '<div class="desc">
 </div>
 ${relHtml}
 </div>
-<footer><div class="container">Прокат инструмента · Серпухов и Чехов (Любучаны) · <a href="/policy.html">Политика конфиденциальности</a> · <a href="tel:+79253603680">8 925 360-36-80</a></div></footer>
+<footer><div class="container">Прокат инструмента · Серпухов и Чехов (Любучаны) · <a href="/price.html">Прайс-лист</a> · <a href="/policy.html">Политика конфиденциальности</a> · <a href="tel:+79253603680">8 925 360-36-80</a></div></footer>
 <script>
 document.querySelectorAll('img[data-f1]').forEach(function(img){
   img.addEventListener('error', function h(){
@@ -420,7 +421,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
 <body>
 <header><div class="container header-inner">
 <a class="logo" href="/"><span class="logo-icon">⚙</span><span>ПРОКАТ<br><small style="color:var(--accent);font-size:12px">ИНСТРУМЕНТА</small></span></a>
-<nav class="nav"><a href="/#catalog">Каталог</a><a href="/#conditions">Условия</a><a href="/#contacts">Контакты</a></nav>
+<nav class="nav"><a href="/#catalog">Каталог</a><a href="/price.html">Прайс-лист</a><a href="/#conditions">Условия</a><a href="/#contacts">Контакты</a></nav>
 <a class="header-phone" href="tel:+79253603680">☎ 8 925 360-36-80</a>
 </div></header>
 <div class="container wrap">
@@ -449,18 +450,18 @@ footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
   function render(list){
     if(!list.length){ res.innerHTML='<div class="hint" style="grid-column:1/-1;text-align:center">Ничего не нашлось. Позвоните: <a href="tel:+79253603680">8 925 360-36-80</a></div>'; return; }
     res.innerHTML=list.slice(0,9).map(function(t){
-      return '<a class="card" href="/products/'+slugFor(t)+'.html"><b>'+esc(t.name)+'</b><em>'+esc([t.brand,t.model].filter(Boolean).join(' · '))+'</em><span>от '+(t.tariff_1_day||0)+' ₽/сут</span></a>';
+      return '<a class="card" href="/products/'+encodeURI(slugFor(t))+'.html"><b>'+esc(t.name)+'</b><em>'+esc([t.brand,t.model].filter(Boolean).join(' · '))+'</em><span>от '+(t.tariff_1_day||0)+' ₽/сут</span></a>';
     }).join('');
   }
   fetch(SB+'/rest/v1/equipment?select=id,inventory_number,name,brand,model,tariff_1_day&is_active=eq.true&order=name.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'})
     .then(function(r){return r.ok?r.json():[];})
     .then(function(data){
       rows=data||[];
-      var p=location.pathname.replace(/^\\/+|\\/+$/g,'').replace(/\\.html$/,'');
+      var p=decodeURIComponent(location.pathname).replace(/^\\/+|\\/+$/g,'').replace(/\\.html$/,'');
       var target=null;
-      rows.forEach(function(t){ var s=slugFor(t); if(p==='products/'+s) target='/products/'+s+'.html'; });
-      if(!target){ rows.forEach(function(t){ var b=toSlug((t.name||'')+' '+(t.model||'')); if(p==='products/'+b) target='/products/'+slugFor(t)+'.html'; }); }
-      if(target && target!==location.pathname){ location.replace(target); return; }
+      rows.forEach(function(t){ var s=slugFor(t); if(p==='products/'+s) target='/products/'+encodeURI(s)+'.html'; });
+      if(!target){ rows.forEach(function(t){ var b=toSlug((t.name||'')+' '+(t.model||'')); if(p==='products/'+b) target='/products/'+encodeURI(slugFor(t))+'.html'; }); }
+      if(target && decodeURIComponent(target)!==decodeURIComponent(location.pathname)){ location.replace(target); return; }
       render(rows);
     })
     .catch(function(){ render([]); });
@@ -502,6 +503,7 @@ async function main() {
   const slugs = new Map(rows.map(t => [t.id, slugFor(t)]));
   const firstWord = s => String(s||'').toLowerCase().split(/\s+/)[0];
   const keep = new Set();
+  const today = new Date().toISOString().split('T')[0];
   let pages = 0, newest = 0;
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n';
   rows.forEach((t, i) => {
@@ -520,19 +522,21 @@ async function main() {
     pages++;
     const ts = t.updated_at ? Date.parse(t.updated_at) : 0;
     if (ts > newest) newest = ts;
-    const date = ts ? new Date(ts).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
-    xml += '  <url>\n    <loc>' + BASE + '/products/' + slug + '.html</loc>\n    <lastmod>' + date + '</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>' + prio(t) + '</priority>\n';
-    if (localImg) xml += '    <image:image>\n      <image:loc>' + esc(BASE + localImg) + '</image:loc>\n      <image:title>' + esc(t.name) + '</image:title>\n    </image:image>\n';
+    const date = ts ? new Date(ts).toISOString().split('T')[0] : today;
+    xml += '  <url>\n    <loc>' + esc(enc(BASE + '/products/' + slug + '.html')) + '</loc>\n    <lastmod>' + date + '</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>' + prio(t) + '</priority>\n';
+    if (localImg) xml += '    <image:image>\n      <image:loc>' + esc(enc(BASE + localImg)) + '</image:loc>\n      <image:title>' + esc(t.name) + '</image:title>\n    </image:image>\n';
     xml += '  </url>\n';
   });
   for (const f of fs.readdirSync('products')) {
     if (f.endsWith('.html') && !keep.has(f)) { fs.unlinkSync(path.join('products', f)); console.log('removed orphan', f); }
   }
-  const homeDate = newest ? new Date(newest).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
-  xml += '  <url>\n    <loc>' + BASE + '/</loc>\n    <lastmod>' + homeDate + '</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n';
+  xml += '  <url>\n    <loc>' + BASE + '/</loc>\n    <lastmod>' + today + '</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n';
+  if (manifest.banner) xml += '    <image:image>\n      <image:loc>' + esc(enc(BASE + manifest.banner)) + '</image:loc>\n      <image:title>Прокат инструмента — Серпухов и Чехов (Любучаны)</image:title>\n    </image:image>\n';
+  xml += '  </url>\n';
+  xml += '  <url>\n    <loc>' + BASE + '/price.html</loc>\n    <lastmod>' + today + '</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n';
   xml += '  <url>\n    <loc>' + BASE + '/policy.html</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.3</priority>\n  </url>\n</urlset>';
   fs.writeFileSync('sitemap.xml', xml);
-  fs.writeFileSync('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /crm.html\n\nSitemap: ' + BASE + '/sitemap.xml\n');
+  fs.writeFileSync('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /crm.html\nDisallow: /sync.html\n\nSitemap: ' + BASE + '/sitemap.xml\n');
   fs.writeFileSync('favicon.svg', FAVICON_SVG);
   fs.writeFileSync('404.html', notFoundHtml());
   if (fs.existsSync('index.html')) {
@@ -543,6 +547,6 @@ async function main() {
       console.log('index.html favicon patched');
     }
   }
-  console.log('mirrored ok=' + ok + ' fail=' + fail + ' pages=' + pages + ' extras=404,favicon,booking-forms,live-prices,robots-crm');
+  console.log('mirrored ok=' + ok + ' fail=' + fail + ' pages=' + pages + ' extras=404,favicon,booking-forms,live-prices,price-in-sitemap,encoded-urls');
 }
 main().catch(e => { console.error(e); process.exit(1); });
